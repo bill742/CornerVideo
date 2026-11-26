@@ -19,6 +19,7 @@ const ALLOWED_PATHS = [
   /^movie\/\d+\/credits$/,
   /^movie\/\d+\/videos$/,
   /^movie\/(now_playing|upcoming|popular)$/,
+  /^discover\/movie$/,
   /^trending\/(movie|tv)\/(day|week)$/,
   /^tv\/\d+$/,
   /^tv\/\d+\/credits$/,
@@ -27,7 +28,7 @@ const ALLOWED_PATHS = [
   /^tv\/(on_the_air|airing_today|popular)$/,
   /^search\/(movie|tv|multi)$/,
   /^person\/\d+$/,
-  /^person\/\d+\/movie_credits$/,
+  /^person\/\d+\/(movie|tv)_credits$/,
 ];
 
 /** Query params worth forwarding. Anything else is dropped. */
@@ -37,6 +38,11 @@ const ALLOWED_PARAMS = [
   "region",
   "query",
   "include_adult",
+  // discover/movie filters, for the home release rows
+  "release_date.gte",
+  "release_date.lte",
+  "sort_by",
+  "with_release_type",
 ];
 
 /**
@@ -55,7 +61,10 @@ export async function GET(
   { params }: { params: Promise<{ path: string[] }> }
 ) {
   if (!BASE_URL) {
-    return NextResponse.json({ error: "TMDB is not configured" }, { status: 500 });
+    return NextResponse.json(
+      { error: "TMDB is not configured" },
+      { status: 500 }
+    );
   }
 
   const { path } = await params;
@@ -93,6 +102,9 @@ export async function GET(
     });
   } catch (error) {
     console.error("TMDB fetch error:", error);
-    return NextResponse.json({ error: "Upstream request failed" }, { status: 502 });
+    return NextResponse.json(
+      { error: "Upstream request failed" },
+      { status: 502 }
+    );
   }
 }

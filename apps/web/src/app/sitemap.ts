@@ -13,8 +13,22 @@ function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       lastModified: new Date(),
       priority: 1,
-      url: siteUrl,
+      // Same form as the canonical and og:url: origin plus "/".
+      url: new URL("/", siteUrl).href,
     },
+    // The browse aisles: index pages, crawlable even though robots.ts blocks
+    // the detail pages under them ("/movies/" doesn't match "/movies").
+    ...["/movies", "/tv"].map((path) => ({
+      changeFrequency: "daily" as const,
+      lastModified: new Date(),
+      priority: 0.8,
+      url: new URL(path, siteUrl).href,
+    })),
+    ...["/privacy", "/terms"].map((path) => ({
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+      url: new URL(path, siteUrl).href,
+    })),
   ];
 }
 

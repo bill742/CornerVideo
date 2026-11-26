@@ -1,11 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { login } from "@/app/auth/actions";
+import { safeNextPath } from "@/lib/safe-next-path";
+import { BRAND } from "@/types";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/login" },
+  description: `Sign in to your ${BRAND.name} shelf.`,
+  title: "Sign in",
+};
 
 interface Props {
   searchParams: Promise<{ error?: string; message?: string; next?: string }>;
@@ -15,14 +25,14 @@ export default async function LoginPage({ searchParams }: Props) {
   const { error, message, next } = await searchParams;
 
   return (
-    <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="space-y-1 text-center">
           <h1 className="font-display text-3xl font-semibold tracking-wide">
             Sign in
           </h1>
           <p className="text-muted-foreground text-sm">
-            Welcome back to Corner Video
+            Welcome back to {BRAND.name}
           </p>
         </div>
 
@@ -51,7 +61,7 @@ export default async function LoginPage({ searchParams }: Props) {
         </div>
 
         <form action={login} className="space-y-4">
-          <input type="hidden" name="next" value={next ?? "/"} />
+          <input type="hidden" name="next" value={next ?? "/movies"} />
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -64,13 +74,20 @@ export default async function LoginPage({ searchParams }: Props) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
+            <div className="flex items-baseline justify-between">
+              <Label htmlFor="password">Password</Label>
+              <Link
+                className="text-muted-foreground text-sm underline"
+                href="/forgot-password"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <PasswordInput
               autoComplete="current-password"
               id="password"
               name="password"
               required
-              type="password"
             />
           </div>
           <Button className="w-full" type="submit">
@@ -80,11 +97,18 @@ export default async function LoginPage({ searchParams }: Props) {
 
         <p className="text-muted-foreground text-center text-sm">
           Don&apos;t have an account?{" "}
-          <Link className="underline" href="/signup">
+          <Link
+            className="underline"
+            href={
+              next
+                ? `/signup?next=${encodeURIComponent(safeNextPath(next))}`
+                : "/signup"
+            }
+          >
             Sign up
           </Link>
         </p>
       </div>
-    </main>
+    </div>
   );
 }

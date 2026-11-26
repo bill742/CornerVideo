@@ -10,7 +10,8 @@ Part of the [Corner Video monorepo](../../README.md); it shares a Supabase proje
 - **Search** — Full-text search across the TMDB catalog
 - **Detail screens** — Movie and TV show details with cast and seasons
 - **Episode tracking** — Season screens with per-episode watched state, including bulk actions
-- **Accounts** — Sign-up and login via Supabase auth, with session persistence
+- **Guest browsing** — A one-screen welcome on first launch, then Browse, Search and the detail screens without an account. My Shelf, Membership and any write open a sign-in prompt, and the action finishes after sign-in
+- **Accounts** — Sign-up and login via Supabase auth, with session persistence. "Forgot password?" emails a link to the web app's reset page (see `apps/web/README.md` → "Password reset")
 - **Watchlist** — Save titles, filter by watch status, and update status inline
 
 ## Tech Stack
@@ -28,6 +29,12 @@ Copy [`.env.example`](.env.example) to `.env` in this directory and fill it in:
 
 ```bash
 cp .env.example .env
+```
+
+Or pull the preview values from EAS into a gitignored `.env.local`. They point at the deployed proxy, so the web app doesn't need to be running:
+
+```bash
+eas env:pull --environment preview
 ```
 
 Use the **same Supabase project** as `apps/web/.env` so accounts are shared.
@@ -72,6 +79,10 @@ Or from this directory: `pnpm dev`, `pnpm ios`, `pnpm android`. Add `-c` to clea
 pnpm --filter @moviewatchlist/mobile exec expo start -c
 ```
 
+**Android needs a development build, not Expo Go.** Since SDK 53, Expo Go for Android throws as soon as `expo-notifications` loads, and New release alerts use it. Build the dev client once with `eas build --platform android --profile development`, install the APK on the emulator or device, then open it while `expo start` is running. JS changes load from Metro; rebuild only when native dependencies change. Expo Go still works on iOS.
+
+**Simulators and emulators.** Xcode 27 replaced Simulator.app and the Window → Devices and Simulators menu with Device Hub. Open it with `open -a DeviceHub` and add simulators there, or with `xcrun simctl create`. For Android, create an emulator in Android Studio's Device Manager from an API 36 system image, the SDK this app compiles against. Keep SDK Build-Tools 36.0.0 installed: `eas build:run` uses its `aapt` to install APKs. The NDK and CMake are only needed for local native builds (`expo run:android`), not EAS cloud builds. Deleting a simulator or emulator deletes the dev client installed on it. Reinstall the last build with `eas build:run -p ios --latest` (or `-p android`).
+
 ### Other commands
 
 ```bash
@@ -82,15 +93,132 @@ pnpm --filter @moviewatchlist/mobile exec expo export --platform ios   # full bu
 
 From this directory, `pnpm dlx expo-doctor@latest` checks the Expo config and dependency versions.
 
+## Builds and releases (EAS)
+
+Native binaries are built with [EAS Build](https://docs.expo.dev/build/introduction/) and uploaded with EAS Submit. The project uses Continuous Native Generation: `ios/` and `android/` are gitignored and generated on the build server from `app.json`.
+
+Run every `eas` command from `apps/mobile`, where `eas.json` lives. Run from the repo root, the EAS CLI can't find this config and generates a new `eas.json` there that has none of these profiles. Delete that file if it appears.
+
+| Identifier            | Value             |
+| --------------------- | ----------------- |
+| iOS bundle identifier | `app.cornervideo` |
+| Android package       | `app.cornervideo` |
+| URL scheme            | `cornervideo`     |
+
+Both identifiers are permanent once a build reaches either store. Don't change them.
+
+### Profiles (`eas.json`)
+
+| Profile                 | Output                                                     | EAS environment |
+| ----------------------- | ---------------------------------------------------------- | --------------- |
+| `development`           | Dev client (`expo-dev-client`): iOS simulator, Android APK | `development`   |
+| `development-simulator` | Dev client for the iOS Simulator only                      | `development`   |
+| `preview`               | Internal-distribution build: ad hoc iOS, Android APK       | `preview`       |
+| `production`            | Store build: TestFlight `.ipa`, Play `.aab`                | `production`    |
+
+`development-simulator` builds the same iOS Simulator dev client as `development`, under a name that says what it targets. Use it with `--platform ios`:
+
+```bash
+eas build --profile development-simulator --platform ios
+```
+
+When the build finishes, the EAS CLI offers to install it on a booted iOS simulator (in Device Hub on Xcode 27). Then run `expo start` and open the app. As with `development`, rebuild only when native dependencies change.
+
+All four extend `base`, which pins Node and pnpm to the repo's versions. Build numbers are managed remotely (`appVersionSource: "remote"`) and `production` auto-increments them. Bump `expo.version` in `app.json` for a new marketing version.
+
+### Environment variables
+
+`.env` is gitignored, so it never reaches the build server. Builds read their `EXPO_PUBLIC_*` values from EAS environments instead. None of these values are secret (they ship in the binary), so use `plaintext` or `sensitive` visibility, never `secret`:
+
+```bash
+eas env:set --environment preview --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_TMDB_PROXY_URL --value https://cornervideo.app/api/tmdb
+eas env:set --environment preview --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_TMDB_IMAGE_PATH --value https://image.tmdb.org/t/p/
+# The Supabase values are read from the web app's .env (same project, shared accounts)
+eas env:set --environment preview --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_SUPABASE_URL \
+  --value "$(grep '^NEXT_PUBLIC_SUPABASE_URL=' ../web/.env | cut -d= -f2- | tr -d '"')"
+eas env:set --environment preview --environment production --visibility sensitive \
+  --name EXPO_PUBLIC_SUPABASE_ANON_KEY \
+  --value "$(grep '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' ../web/.env | cut -d= -f2- | tr -d '"')"
+```
+
+Run these from `apps/mobile`. Then check them with `eas env:list --environment production`.
+
+Development builds don't need these, because a dev client loads its JS from your local `expo start`, which reads `.env`.
+
+### One-time setup
+
+Run from this directory, with `eas-cli` installed (`npm i -g eas-cli`):
+
+1. `eas login`. The EAS project already exists ([`@bill742/corner-video`](https://expo.dev/accounts/bill742/projects/corner-video)) and is linked by `extra.eas.projectId` and `owner` in `app.json`. Don't run `eas init` again.
+2. Create the environment variables above.
+3. **iOS:** create the app in App Store Connect with bundle ID `app.cornervideo`. The first `eas build --platform ios` offers to generate the distribution certificate and provisioning profile.
+4. **Android:** create the app in the Play Console. Google's API can't upload to an app with no releases, so upload the first `.aab` from `eas build --platform android --profile production` by hand to the Internal testing track. Then create a Google service account key and add it to the project with `eas credentials` so EAS Submit can upload later builds.
+
+### Shipping a beta
+
+```bash
+eas build --platform all --profile production
+eas submit --platform ios --latest       # TestFlight
+eas submit --platform android --latest   # Play internal track, as a draft release
+```
+
+Android submissions go up as **drafts** (`releaseStatus: "draft"`), which Play requires until the app has its first published release. Roll each draft out to internal testers in the Play Console. Once the app is past review, switch it to `completed` in `eas.json`.
+
+Use `eas build --profile preview` for a quick installable build on registered devices without going through the stores.
+
+## In-app purchases (RevenueCat)
+
+Premium is sold in the app through Apple and Google in-app purchases, wrapped by [RevenueCat](https://www.revenuecat.com) (`react-native-purchases`). The web sells it through Stripe; one `subscriptions` row per platform keeps them independent.
+
+- **Identity:** the app logs in to RevenueCat with the Supabase user id (`src/lib/purchases.ts`, called from `AuthProvider`). That id is how the server finds the member.
+- **The database decides Premium.** The app never writes it. `revenuecat-webhook` (an Edge Function RevenueCat calls on every purchase event) and `revenuecat-sync` (which the app calls right after a purchase or restore) re-read the member from RevenueCat's REST API and write their `apple`, `google` or `test` row. The mapping rules live in `supabase/functions/_shared/revenuecat.ts`, tested by `npx deno test supabase/functions/_shared/revenuecat_test.ts`.
+- **Screen:** the Premium section on the Membership tab (`src/components/premium-plan.tsx`). It's hidden until this build has a RevenueCat key and an offering to sell.
+- **New native module:** after pulling this change, build a new development client (`eas build --profile development-simulator --platform ios`, or `npx expo run:ios`). The old one doesn't include RevenueCat. `plugins/with-pod-deployment-target.js` works around Xcode 27 rejecting RevenueCat's pods; remove it when upgrading to Expo SDK 57. Stay on `react-native-purchases` 10.x for now: 11.0.0 needs a `PurchasesHybridCommon` pod that RevenueCat couldn't publish during the CocoaPods trunk freeze, and RevenueCat recommends Expo apps keep 10.x until it's out.
+
+### Setup with the Test Store (development)
+
+The Test Store needs no App Store Connect or Play Console setup, so the whole flow can be tried on a simulator.
+
+1. Apply `supabase/migrations/004_revenuecat_test_platform.sql`.
+2. In RevenueCat, create a project. Create an entitlement **`premium`** and two Test Store products (monthly and yearly, each with a 7-day free trial to match the web), both attached to the entitlement. Put them in the **default** offering as the `$rc_monthly` and `$rc_annual` packages.
+3. Copy the **Test Store** public key into `apps/mobile/.env` as `EXPO_PUBLIC_REVENUECAT_TEST_KEY`.
+4. Deploy the functions from the repo root:
+
+   ```bash
+   supabase secrets set REVENUECAT_SECRET_KEY=sk_... REVENUECAT_WEBHOOK_AUTH="Bearer <long random string>" \
+     REVENUECAT_ALLOW_TEST_STORE=true
+   supabase functions deploy revenuecat-webhook
+   supabase functions deploy revenuecat-sync
+   ```
+
+   `REVENUECAT_ALLOW_TEST_STORE=true` makes Test Store purchases grant Premium. It's off unless set, because the Test Store key is public and test purchases are free. Anyone holding the key could otherwise give themselves real Premium in the shared database. **Unset it before launch** (`supabase secrets unset REVENUECAT_ALLOW_TEST_STORE`); each member's next sync then cancels their `test` row.
+
+   `REVENUECAT_SECRET_KEY` is a **v1 secret API key** (Project settings → API keys). `REVENUECAT_WEBHOOK_AUTH` is any long random value, for example `openssl rand -hex 32` with `Bearer ` in front.
+
+5. In RevenueCat → Integrations → Webhooks, add `https://<project-ref>.supabase.co/functions/v1/revenuecat-webhook`, set its **Authorization header** to exactly the `REVENUECAT_WEBHOOK_AUTH` value, and send it all events.
+6. Restart `expo start -c`, buy from the Membership tab, and check for a `test` row in `subscriptions`.
+
+### Real stores (before release)
+
+- **Apple:** in App Store Connect, sign the Paid Apps agreement (banking and tax). Then create a subscription group with monthly and annual products, each with a 7-day free trial introductory offer. Add the App Store app and its in-app purchase key in RevenueCat, and attach the products to `premium` and the default offering.
+- **Google:** create the same two subscriptions in the Play Console. That needs a build already uploaded to a testing track. Then add the Play app and a service account in RevenueCat.
+- Set `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in the `preview` and `production` EAS environments (`plaintext`, as above). Never set the Test Store key there.
+- **Release blocker:** unset `REVENUECAT_ALLOW_TEST_STORE` in Supabase secrets.
+- **Release blocker:** publish a privacy policy at `https://cornervideo.app/privacy`. The Premium screen links to it (`PRIVACY_URL` in `premium-plan.tsx`), and both stores require one.
+
 ## Project Structure
 
 ```
 src/
 ├── app/                          # Expo Router routes (file-based)
-│   ├── _layout.tsx               # Auth gate — redirects between (auth) and (app)
-│   ├── (auth)/                   # login, signup
+│   ├── _layout.tsx               # Stack.Protected guards: welcome, (app), (auth) modal
+│   ├── welcome.tsx               # First-launch welcome (signed out, not yet seen)
+│   ├── (auth)/                   # login, signup, forgot-password (modal)
 │   └── (app)/
-│       ├── (tabs)/               # Browse, Search, Watchlist
+│       ├── (tabs)/               # Browse, Search, My Shelf, Membership
 │       ├── movie/[id].tsx        # Movie detail
 │       └── tv/[id]/              # TV detail
 │           └── season/[season]   # Season and episode tracking

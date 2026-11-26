@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { PasswordField } from "@/components/password-field";
 import { useAuth } from "@/lib/auth-context";
 import { useBrand } from "@/lib/theme";
 
@@ -56,15 +57,19 @@ export default function LoginScreen() {
           placeholderTextColor={colors.muted}
           value={email}
         />
-        <TextInput
-          autoCapitalize="none"
-          className="mb-2 rounded-md bg-surface px-4 py-3 text-fg"
+        <PasswordField
+          autoComplete="password"
           onChangeText={setPassword}
-          placeholder="Password"
-          placeholderTextColor={colors.muted}
-          secureTextEntry
           value={password}
         />
+
+        <View className="mb-2 items-end">
+          <Link asChild href="/forgot-password">
+            <Text className="py-1 text-sm text-muted underline">
+              Forgot password?
+            </Text>
+          </Link>
+        </View>
 
         {error ? (
           <Text className="mb-2 text-sm text-primary">{error}</Text>
@@ -86,8 +91,9 @@ export default function LoginScreen() {
 
         <View className="mt-6 flex-row justify-center">
           <Text className="text-muted">Create an account </Text>
-          <Link className="font-semibold text-fg" href="/signup">
-            Sign up
+          {/* Link drops NativeWind classes; style the Text it wraps. */}
+          <Link asChild href="/signup">
+            <Text className="font-semibold text-fg">Sign up</Text>
           </Link>
         </View>
       </KeyboardAvoidingView>

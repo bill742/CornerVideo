@@ -2,10 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 
+import { userHasPremium } from "@/lib/billing";
 import { createClient } from "@/lib/supabase/server";
 import {
   FREE_WATCHLIST_LIMIT,
   type MediaType,
+  SHELF_FULL_MESSAGE,
+  WATCHLIST_LIMIT_ERROR,
   type WatchStatus,
 } from "@/types";
 
@@ -31,26 +34,56 @@ function revalidateWatchlist() {
   revalidatePath("/watchlist");
 }
 
+/**
+ * Records a refused add for the weekly metrics (shelf_limit_hits, migration
+ * 005). Best-effort: a failed log is reported but never replaces the
+ * shelf-full message the member needs to see.
+ */
+async function logShelfLimitHit(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  tmdbId: number,
+  mediaType: MediaType
+) {
+  const { error } = await supabase
+    .from("shelf_limit_hits")
+    .insert({ media_type: mediaType, tmdb_id: tmdbId, user_id: userId });
+  if (error) console.error("logShelfLimitHit failed:", error.message);
+}
+
+/**
+ * Returns `{ error }` rather than throwing. A production build replaces a
+ * thrown action error's message with a generic "Server Components render"
+ * notice, so a full shelf read as a crash instead of saying why.
+ */
 export async function addToWatchlist(
   tmdbId: number,
   mediaType: MediaType,
   status: WatchStatus = "want_to_watch"
-) {
-  const { supabase, user } = await getAuthenticatedUser();
+): Promise<{ error: string | null }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in to add titles to your shelf." };
 
   // Enforce free tier limit.
-  const { count } = await supabase
+  const { count, error: countError } = await supabase
     .from("watchlist_items")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id);
 
-  // TODO: replace with real premium check once subscriptions are wired up.
-  const isPremium = false;
+  if (countError) {
+    console.error("addToWatchlist count failed:", countError.message);
+    return { error: "Could not update your shelf. Try again." };
+  }
 
-  if (!isPremium && (count ?? 0) >= FREE_WATCHLIST_LIMIT) {
-    throw new Error(
-      `Free accounts are limited to ${FREE_WATCHLIST_LIMIT} items. Upgrade to premium for unlimited watchlist.`
-    );
+  if (
+    (count ?? 0) >= FREE_WATCHLIST_LIMIT &&
+    !(await userHasPremium(supabase, user.id))
+  ) {
+    await logShelfLimitHit(supabase, user.id, tmdbId, mediaType);
+    return { error: SHELF_FULL_MESSAGE };
   }
 
   const { error } = await supabase
@@ -60,8 +93,18 @@ export async function addToWatchlist(
       { onConflict: "user_id,tmdb_id,media_type" }
     );
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    // The database enforces the limit too (migration 003), which catches a
+    // subscription that lapsed between the check above and this write.
+    if (error.message === WATCHLIST_LIMIT_ERROR) {
+      await logShelfLimitHit(supabase, user.id, tmdbId, mediaType);
+      return { error: SHELF_FULL_MESSAGE };
+    }
+    console.error("addToWatchlist upsert failed:", error.message);
+    return { error: "Could not update your shelf. Try again." };
+  }
   revalidateWatchlist();
+  return { error: null };
 }
 
 export async function removeFromWatchlist(

@@ -2,8 +2,10 @@
 
 import { redirect } from "next/navigation";
 
+import { readAttribution } from "@/lib/attribution";
 import { safeNextPath } from "@/lib/safe-next-path";
 import { createClient } from "@/lib/supabase/server";
+import { isHeardFrom } from "@/types";
 
 export async function login(formData: FormData) {
   const supabase = await createClient();
@@ -34,20 +36,133 @@ export async function signup(formData: FormData) {
 
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
+  const heardFrom = formData.get("heard_from");
+  const next = formData.get("next");
+  // Kept on the redirects back to /signup so the sign-in link still returns
+  // the member to the title they came from.
+  const nextQuery =
+    typeof next === "string" && next
+      ? `&next=${encodeURIComponent(safeNextPath(next))}`
+      : "";
 
   const { error } = await supabase.auth.signUp({
     email,
     options: {
+      // handle_new_user (migration 005) copies these onto the new profile,
+      // cleaning each one, so nothing here needs to be trusted.
+      data: {
+        ...(await readAttribution()),
+        app_news_opt_in: formData.get("app_news_opt_in") === "on",
+        heard_from: isHeardFrom(heardFrom) ? heardFrom : null,
+      },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     },
     password,
   });
 
   if (error) {
-    redirect(`/signup?error=${encodeURIComponent(error.message)}`);
+    redirect(`/signup?error=${encodeURIComponent(error.message)}${nextQuery}`);
   }
 
-  redirect("/signup?message=Check your email to confirm your account.");
+  // Supabase reports success without sending anything when the email is
+  // already registered, so the message has to cover both cases.
+  redirect(
+    `/signup?message=${encodeURIComponent(
+      "If this email is new to us, check your inbox for a link to confirm your account. Already have an account? Sign in, or reset your password."
+    )}${nextQuery}`
+  );
+}
+
+/**
+ * Sends a password reset email. The page always shows the same confirmation,
+ * whether or not the email has an account, so the form can't be used to find
+ * out who is registered. Only rate limiting is reported, since that reveals
+ * nothing about the address.
+ *
+ * The link itself comes from the Supabase "Reset password" email template,
+ * which points at /reset-password with a token_hash (see apps/web/README.md →
+ * "Password reset"). Mobile requests the same email, so both apps share that
+ * page.
+ */
+export async function requestPasswordReset(formData: FormData) {
+  const supabase = await createClient();
+  const email = (formData.get("email") as string).trim();
+
+  // No redirectTo: the email template builds the link from the Site URL.
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+
+  if (error?.status === 429) {
+    redirect(
+      `/forgot-password?error=${encodeURIComponent(
+        "Too many reset requests. Wait a few minutes and try again."
+      )}`
+    );
+  }
+  if (error) console.error("resetPasswordForEmail failed:", error.message);
+
+  redirect("/forgot-password?sent=1");
+}
+
+const EXPIRED_LINK =
+  "That reset link has expired or was already used. Send a new one below.";
+
+/**
+ * Sets a new password from the reset page.
+ *
+ * The emailed token is only spent here, when the member submits the form —
+ * never on page load — because some mail providers open links to scan them,
+ * which would use the token up before the member ever clicked it.
+ *
+ * Without a token the member must already be signed in: that's the retry
+ * after a rejected password, since the token was spent on the first try.
+ */
+export async function resetPassword(formData: FormData) {
+  const supabase = await createClient();
+  const tokenHash = formData.get("token_hash") as string | null;
+  const password = formData.get("password") as string;
+  const confirm = formData.get("confirm") as string;
+
+  if (password !== confirm) {
+    const params = new URLSearchParams({ error: "The passwords don't match." });
+    if (tokenHash) params.set("token_hash", tokenHash);
+    redirect(`/reset-password?${params}`);
+  }
+
+  if (tokenHash) {
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: "recovery",
+    });
+    if (error) {
+      redirect(`/forgot-password?error=${encodeURIComponent(EXPIRED_LINK)}`);
+    }
+  } else {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      redirect(`/forgot-password?error=${encodeURIComponent(EXPIRED_LINK)}`);
+    }
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    // The member is signed in now, so the retry needs no token.
+    redirect(`/reset-password?error=${encodeURIComponent(error.message)}`);
+  }
+
+  // Sign out and make the member sign in with the new password. The page
+  // never shows whose account a token belongs to, so a link built from
+  // someone else's reset email would otherwise leave this member signed in to
+  // that account without noticing (login CSRF). Signing in with their own
+  // email proves it's theirs. signOut() is global, which also ends any other
+  // sessions on the account after the password change.
+  await supabase.auth.signOut();
+  redirect(
+    `/login?message=${encodeURIComponent(
+      "Your password has been changed. Sign in with your new password."
+    )}`
+  );
 }
 
 // There is no `signout` action. It lived here, and the header called it, but a

@@ -1,24 +1,36 @@
 import {
   FREE_WATCHLIST_LIMIT,
   type MediaType,
+  SHELF_FULL_MESSAGE,
+  WATCHLIST_LIMIT_ERROR,
   type WatchStatus,
   type WatchlistItem,
 } from "@moviewatchlist/shared";
 
+import { isPremium } from "./premium";
+import { requireUserId, signedInUserId } from "./session";
 import { supabase } from "./supabase";
 
-async function requireUserId(): Promise<string> {
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) throw new Error("Not authenticated");
-  return user.id;
+/**
+ * Records a refused add for the weekly metrics (shelf_limit_hits, migration
+ * 005), mirroring the web server action. Best-effort: never replaces the
+ * shelf-full message the member needs to see.
+ */
+async function logShelfLimitHit(
+  userId: string,
+  tmdbId: number,
+  mediaType: MediaType,
+): Promise<void> {
+  const { error } = await supabase
+    .from("shelf_limit_hits")
+    .insert({ media_type: mediaType, tmdb_id: tmdbId, user_id: userId });
+  if (error) console.warn("logShelfLimitHit failed:", error.message);
 }
 
-/** All watchlist rows for the current user, newest first. */
+/** All watchlist rows for the current user, newest first; empty for a guest. */
 export async function getWatchlist(): Promise<WatchlistItem[]> {
-  const userId = await requireUserId();
+  const userId = await signedInUserId();
+  if (!userId) return [];
   const { data, error } = await supabase
     .from("watchlist_items")
     .select("*")
@@ -29,12 +41,16 @@ export async function getWatchlist(): Promise<WatchlistItem[]> {
   return (data as WatchlistItem[]) ?? [];
 }
 
-/** The saved status for one title, or null when it isn't on the watchlist. */
+/**
+ * The saved status for one title, or null when it isn't on the watchlist (or
+ * nobody is signed in).
+ */
 export async function getWatchlistStatus(
   tmdbId: number,
   mediaType: MediaType,
 ): Promise<WatchStatus | null> {
-  const userId = await requireUserId();
+  const userId = await signedInUserId();
+  if (!userId) return null;
   const { data, error } = await supabase
     .from("watchlist_items")
     .select("status")
@@ -60,18 +76,23 @@ export async function addToWatchlist(
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId);
 
-  // TODO: replace with a real premium check once subscriptions are wired up.
-  const isPremium = false;
-  if (!isPremium && (count ?? 0) >= FREE_WATCHLIST_LIMIT) {
-    throw new Error(
-      `Free accounts are limited to ${FREE_WATCHLIST_LIMIT} items. Upgrade to premium for an unlimited watchlist.`,
-    );
+  if ((count ?? 0) >= FREE_WATCHLIST_LIMIT && !(await isPremium())) {
+    await logShelfLimitHit(userId, tmdbId, mediaType);
+    throw new Error(SHELF_FULL_MESSAGE);
   }
 
-  const { error } = await supabase.from("watchlist_items").upsert(
-    { media_type: mediaType, status, tmdb_id: tmdbId, user_id: userId },
-    { onConflict: "user_id,tmdb_id,media_type" },
-  );
+  const { error } = await supabase
+    .from("watchlist_items")
+    .upsert(
+      { media_type: mediaType, status, tmdb_id: tmdbId, user_id: userId },
+      { onConflict: "user_id,tmdb_id,media_type" },
+    );
+  // The database enforces the limit too (migration 003), which catches a
+  // subscription that lapsed between the check above and this write.
+  if (error?.message === WATCHLIST_LIMIT_ERROR) {
+    await logShelfLimitHit(userId, tmdbId, mediaType);
+    throw new Error(SHELF_FULL_MESSAGE);
+  }
   if (error) throw new Error(error.message);
 }
 

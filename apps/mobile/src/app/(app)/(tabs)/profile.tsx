@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
@@ -11,18 +11,28 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BRAND, REGIONS } from "@moviewatchlist/shared";
 
 import { AppearanceSetting } from "@/components/appearance-setting";
+import { DeleteAccountSetting } from "@/components/delete-account-setting";
+import { GuestTab } from "@/components/sign-in-prompt-panel";
+import { PremiumPlan } from "@/components/premium-plan";
 import { ReleaseRemindersSetting } from "@/components/release-reminders-setting";
 import { ReminderDevTools } from "@/components/reminder-dev-tools";
 import { useAuth } from "@/lib/auth-context";
+import { getMembership, type Membership } from "@/lib/premium";
 import { getRegion, updateRegion } from "@/lib/profile";
 import { useBrand } from "@/lib/theme";
 
 export default function ProfileScreen() {
   const { colors } = useBrand();
   const { session, signOut } = useAuth();
+  const router = useRouter();
   const [region, setRegion] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [membership, setMembership] = useState<Membership | null>(null);
+
+  const loadMembership = useCallback(async () => {
+    setMembership(await getMembership());
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -30,6 +40,11 @@ export default function ProfileScreen() {
 
       getRegion().then((saved) => {
         if (active) setRegion(saved);
+      });
+      // Re-read on focus too: Premium may have changed in the store's
+      // settings or on the web while this tab was in the background.
+      getMembership().then((next) => {
+        if (active) setMembership(next);
       });
 
       return () => {
@@ -56,6 +71,14 @@ export default function ProfileScreen() {
     }
   }
 
+  // Signing out leaves a guest, who browses on; send them back to Browse.
+  async function onSignOut() {
+    await signOut();
+    router.navigate("/");
+  }
+
+  if (!session) return <GuestTab title="Membership" />;
+
   return (
     <SafeAreaView className="flex-1 bg-bg" edges={["top"]}>
       <View className="px-4 py-3">
@@ -72,7 +95,7 @@ export default function ProfileScreen() {
               {BRAND.name}
             </Text>
             <Text className="ml-auto text-sm font-semibold text-on-primary">
-              Member
+              {membership?.premium ? "Premium member" : "Member"}
             </Text>
           </View>
           <View className="px-4 py-3">
@@ -82,6 +105,10 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </View>
+
+        {membership ? (
+          <PremiumPlan membership={membership} onChanged={loadMembership} />
+        ) : null}
 
         <Text className="mt-8 text-xs uppercase tracking-wide text-muted">
           Region
@@ -140,10 +167,12 @@ export default function ProfileScreen() {
 
         <Pressable
           className="mt-10 items-center rounded-md border border-line px-4 py-3"
-          onPress={() => signOut()}
+          onPress={onSignOut}
         >
           <Text className="text-base font-semibold text-fg">Sign out</Text>
         </Pressable>
+
+        <DeleteAccountSetting membership={membership} />
       </ScrollView>
     </SafeAreaView>
   );

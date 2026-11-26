@@ -8,8 +8,14 @@ import type {
   MultiSearchItem,
   Person,
   PersonMovieCredit,
+  PersonTVCredit,
 } from "@/types";
-import { fetchAPI, fetchAPIList, tmdbRequestOptions } from "@/utils/fetch-apis";
+import {
+  fetchAPI,
+  fetchAPIList,
+  tmdbRequestOptions,
+  tmdbUncachedRequestOptions,
+} from "@/utils/fetch-apis";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -29,6 +35,26 @@ export const getMovie = cache(async (id: string): Promise<Movie | null> => {
 
   return movie;
 });
+
+/**
+ * getMovie without Next's data cache, for My Shelf, which looks up every saved
+ * title in one request. See tmdbUncachedRequestOptions for why.
+ */
+export const getShelfMovie = cache(
+  async (id: string): Promise<Movie | null> => {
+    if (!BASE_URL) return null;
+    const movie = await fetchAPI<Movie>(
+      `${BASE_URL}/movie/${id}?language=en-US`,
+      tmdbUncachedRequestOptions()
+    );
+
+    if (!movie) {
+      console.error(`Failed to fetch movie with ID: ${id}`);
+    }
+
+    return movie;
+  }
+);
 
 export const getCastAndCrew = cache(
   async (
@@ -299,6 +325,30 @@ export const getPersonMovieCredits = cache(
     }>(url);
     if (!credits) {
       console.error(`Failed to fetch movie credits for person with ID: ${id}`);
+      return null;
+    }
+    return credits;
+  }
+);
+
+export const getPersonTVCredits = cache(
+  async (
+    id: string
+  ): Promise<{
+    cast: PersonTVCredit[];
+    crew: PersonTVCredit[];
+  } | null> => {
+    if (!BASE_URL) {
+      console.error("NEXT_PUBLIC_API_URL is not defined");
+      return null;
+    }
+    const url = `${BASE_URL}/person/${id}/tv_credits?language=en-US`;
+    const credits = await fetchAPI<{
+      cast: PersonTVCredit[];
+      crew: PersonTVCredit[];
+    }>(url);
+    if (!credits) {
+      console.error(`Failed to fetch TV credits for person with ID: ${id}`);
       return null;
     }
     return credits;

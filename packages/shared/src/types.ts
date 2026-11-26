@@ -1,3 +1,5 @@
+import type { HeardFrom } from "./attribution";
+
 // ─── TMDB — Movies ────────────────────────────────────────────────────────────
 
 export interface Genre {
@@ -60,6 +62,23 @@ export interface PersonMovieCredit {
   overview: string;
   vote_average: number;
   vote_count: number;
+  character?: string;
+  job?: string;
+  department?: string;
+}
+
+/** One entry from /person/{id}/tv_credits — a show, not an episode. */
+export interface PersonTVCredit {
+  id: number;
+  name: string;
+  poster_path: string | null;
+  backdrop_path: string | null;
+  first_air_date: string;
+  overview: string;
+  vote_average: number;
+  vote_count: number;
+  genre_ids?: number[];
+  episode_count?: number;
   character?: string;
   job?: string;
   department?: string;
@@ -176,6 +195,13 @@ export interface Profile {
   avatar_url: string | null;
   region: string;
   theme: Theme;
+  /** First-touch UTM tags and the sign-up survey answer (migration 005). */
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  heard_from: HeardFrom | null;
+  app_news_opt_in: boolean;
+  app_news_opted_in_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -184,11 +210,7 @@ export interface Profile {
 
 export type MediaType = "movie" | "tv";
 
-export type WatchStatus =
-  | "want_to_watch"
-  | "watching"
-  | "watched"
-  | "dropped";
+export type WatchStatus = "want_to_watch" | "watching" | "watched" | "dropped";
 
 export interface WatchlistItem {
   id: string;
@@ -238,9 +260,16 @@ export type SubscriptionStatus =
   | "active"
   | "trialing"
   | "cancelled"
-  | "past_due";
+  | "past_due"
+  | "incomplete"
+  | "unpaid"
+  | "paused";
 
-export type SubscriptionPlatform = "stripe" | "apple" | "google";
+/** "test" is RevenueCat's Test Store, used by development builds. */
+export type SubscriptionPlatform = "stripe" | "apple" | "google" | "test";
+
+/** Premium billing intervals offered on the web. */
+export type BillingInterval = "annual" | "monthly";
 
 export interface Subscription {
   id: string;
@@ -249,6 +278,8 @@ export interface Subscription {
   platform: SubscriptionPlatform;
   external_id: string | null;
   current_period_end: string | null;
+  /** Cancelled in the billing portal; premium until current_period_end. */
+  cancel_at_period_end: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -297,4 +328,15 @@ export const WATCH_STATUS_OPTIONS: WatchStatus[] = [
 
 // ─── Free-tier limits ─────────────────────────────────────────────────────────
 
+/** Also enforced by the database (migration 003) — change both together. */
 export const FREE_WATCHLIST_LIMIT = 25;
+
+/** Error message the database raises when a free shelf is full. */
+export const WATCHLIST_LIMIT_ERROR = "watchlist_limit_reached";
+
+/**
+ * What both apps tell a free member whose shelf is full. Says "go Premium"
+ * rather than pointing at a website: the mobile app sells Premium in-app, and
+ * App Review forbids steering iOS members to buy elsewhere.
+ */
+export const SHELF_FULL_MESSAGE = `Free accounts can keep ${FREE_WATCHLIST_LIMIT} titles on My Shelf. Remove one to make room, or go Premium for unlimited space.`;

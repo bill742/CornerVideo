@@ -12,9 +12,12 @@ Supabase auth + database, watchlist, TV shows). **Phase 3 (Expo mobile app) is i
 progress**: the core app is built — auth plus a tabbed app (browse / search /
 watchlist), movie & TV detail screens, and season/episode tracking, all sharing the
 Supabase project and TMDB client with web (PLAN.md Phase 3 items 1–5), plus
-premium-gated release-day reminders as local notifications (item 6). Still
-outstanding: EAS Build/store submission (item 7). Payments and Trakt sync are future
-phases. Read `PLAN.md` for the roadmap, schema rationale, and
+premium-gated release-day reminders as local notifications (item 6). EAS
+Build is configured (item 7: `apps/mobile/eas.json`, bundle ID/package
+`app.cornervideo`); the first TestFlight/Play internal builds are still
+outstanding — see the mobile README's "Builds and releases" section. **Phase 4 (payments) has
+started**: web Stripe billing and mobile RevenueCat purchases are built and
+run in test mode (see "Billing" below); Trakt sync is still to come. Read `PLAN.md` for the roadmap, schema rationale, and
 the free/premium feature split.
 
 ## Brand
@@ -65,7 +68,9 @@ MovieWatchlist/
 ├── packages/
 │   └── shared/              # @moviewatchlist/shared — TS types, constants, TMDB client
 ├── supabase/
-│   └── migrations/          # SQL schema (RLS policies, triggers)
+│   ├── migrations/          # SQL schema (RLS policies, triggers)
+│   ├── functions/           # Edge Functions (Deno): stripe-webhook, revenuecat-webhook/-sync, delete-account
+│   └── queries/             # saved read-only SQL (weekly-metrics.sql)
 ├── turbo.json               # task pipeline (build, lint, dev)
 ├── pnpm-workspace.yaml
 └── PLAN.md                  # expansion roadmap
@@ -127,11 +132,23 @@ Scoped to the mobile app:
 TypeScript). Read the versioned docs at <https://docs.expo.dev/versions/v56.0.0/> —
 Expo changes fast. Key facts:
 
-- **Routing:** Expo Router with `src/app` as the route root. Auth gating lives in
-  `src/app/_layout.tsx` (redirects between the `(auth)` and `(app)` route groups based
-  on Supabase session). The `(app)` group is a Stack: `(app)/(tabs)` holds the
-  Browse / Search / Watchlist tabs, and detail screens push over them
-  (`(app)/movie/[id]`, `(app)/tv/[id]`, `(app)/tv/[id]/season/[season]`). Route files
+- **Routing:** Expo Router with `src/app` as the route root. Signed-out people
+  browse as **guests** (App Review 5.1.1: browsing TMDB needs no account). The root
+  `src/app/_layout.tsx` is a Stack using `Stack.Protected` guards, not redirects:
+  `welcome` (first launch only, until sign-in or "Browse without an account"; seen
+  flag `welcome:seen` in AsyncStorage, `src/lib/welcome.tsx`), `(app)`, and `(auth)`
+  as a modal. `(auth)/_layout.tsx` dismisses itself once there's a session (once,
+  with `goBack`), dropping the member back on the screen they came from. Don't put
+  `(auth)` behind a session guard: removing the modal while it's presented left
+  every touch in the app dead. The `(app)` group is a Stack: `(app)/(tabs)`
+  holds Browse / Search / My Shelf / Membership, and detail screens push over them
+  (`(app)/movie/[id]`, `(app)/tv/[id]`, `(app)/tv/[id]/season/[season]`). Anything
+  that needs an account (the My Shelf and Membership tabs, Add to shelf, episode
+  ticks) goes through `runWithAccount(action)` from `src/lib/sign-in-prompt.tsx`: it
+  runs the action when signed in, otherwise opens the "Create a free account to keep
+  a shelf" sheet and runs the action after sign-in — so write resumed actions to cope
+  with an account that already has the data. User-data reads return their empty value
+  for a guest; writes throw `SignInRequiredError` (`src/lib/session.ts`). Route files
   use `export default` (Expo Router requirement); detail screens set their own header
   via `<Stack.Screen options={{ ... }} />` rendered inside the screen.
 - **Styling:** **NativeWind v4.2** (Tailwind **v3** — not v4 like web). Config in
@@ -153,8 +170,12 @@ Expo changes fast. Key facts:
   watchlist, looks up each title's next date on TMDB, and replaces every scheduled
   reminder (ids prefixed `release:`, capped at 60 for iOS's 64-pending limit). It runs
   on launch/foreground (`(app)/_layout.tsx`) and after watchlist writes; call it after
-  any new watchlist mutation. Gated by `isPremium()` (`src/lib/premium.ts`, reads the
-  `subscriptions` table) plus a per-device on/off flag in AsyncStorage.
+  any new watchlist mutation. Gated by a session, `isPremium()` (`src/lib/premium.ts`,
+  reads the `subscriptions` table) and a per-device on/off flag in AsyncStorage
+  (unset until the member chooses; cleared on sign-out). Notification permission is
+  asked in context only: the Membership switch, or the "Turn on New release alerts?"
+  offer after a Premium member who hasn't chosen adds a title with a release still
+  to come (`shouldOfferAlerts`). Never at launch, welcome or sign-in.
 - **TMDB reads:** the shared `createTmdbClient` (`packages/shared/src/tmdb/client.ts`)
   is the single source for both apps — it now covers movies, TV, season detail, credits,
   and multi-search. Add new TMDB endpoints there, not in app-local code.
@@ -170,12 +191,18 @@ Expo changes fast. Key facts:
 - **Playwright** (+ `@axe-core/playwright`) for E2E and accessibility tests
 - **Data source:** TMDB API
 
-> Next.js 16 note: there is **no request middleware**. Next 16 renamed
-> `middleware.ts` to `proxy.ts` and pinned it to the Node runtime with no way to
-> configure it, while the OpenNext Cloudflare adapter supports only edge
-> middleware — so `src/proxy.ts` was removed on the move to Cloudflare. Protected
-> routes call `requireUser()` from `src/lib/auth.ts` instead. A new protected
-> route must call it itself; nothing gates routes globally any more.
+> Next.js 16 note: request middleware lives in **`src/middleware.ts`**, the
+> deprecated filename, not Next 16's `proxy.ts`. Next 16 pins `proxy.ts` to the
+> Node runtime, while the OpenNext Cloudflare adapter only supports edge
+> middleware, and Next 16 still honours `middleware.ts` for that case. It runs
+> only on `/`, `/watchlist`, `/profile` and `/auth/callback` (an allowlist
+> `matcher`, so other public pages cost no invocation). On `/` it only checks
+> whether a Supabase session cookie is present and redirects members to
+> `/movies`; it never calls Supabase there. On the others it refreshes the
+> Supabase session and redirects signed-out visitors to `/login`. Sign-in
+> lands on `/movies` by default (`safeNextPath`). The pages still call
+> `requireUser()` from `src/lib/auth.ts` themselves: a new protected route must
+> call it and be added to the matcher.
 
 ## Web directory structure
 
@@ -183,15 +210,17 @@ Expo changes fast. Key facts:
 apps/web/src/
 ├── app/                     # App Router routes
 │   ├── layout.tsx           # Root layout: ThemeProvider + RegionProvider + Header/Footer
-│   ├── page.tsx             # Home (browse)
+│   ├── page.tsx             # Landing page (signed-in members are redirected to /movies)
 │   ├── auth/
 │   │   ├── actions.ts       # login / signup / signout server actions
-│   │   └── callback/route.ts# OAuth + email-confirm callback
+│   │   ├── callback/route.ts# OAuth callback (PKCE code exchange)
+│   │   └── confirm/route.ts # email-confirmation links (token_hash)
 │   ├── login/, signup/      # auth pages
+│   ├── forgot-password/, reset-password/  # password reset (shared with mobile)
 │   ├── profile/             # user profile (protected)
 │   ├── watchlist/           # user watchlist (protected)
-│   ├── movies/[id]/         # movie detail
-│   ├── tv/[id]/             # TV detail
+│   ├── movies/              # Browse: movies aisle (page.tsx), detail at [id]/
+│   ├── tv/                  # Browse: TV aisle (page.tsx), detail at [id]/
 │   │   └── season/[season]/ # season + episode tracking
 │   ├── cast-and-crew/[id]/  # person detail
 │   └── search/              # search (client-driven)
@@ -234,8 +263,51 @@ export const getMovie = cache(async (id: string): Promise<Movie | null> => {
 are `"use server"` functions that authenticate via `supabase.auth.getUser()`, write
 through the server client, then `revalidatePath(...)`. They **throw** on error (the
 opposite of loaders) so callers can surface the message. The free-tier limit
-(`FREE_WATCHLIST_LIMIT`) is enforced in `addToWatchlist`; a real premium check is
-still a TODO.
+(`FREE_WATCHLIST_LIMIT`) is checked in `addToWatchlist`, waived for premium
+members via `userHasPremium()` from `@/lib/billing` — but the authority is the
+`enforce_watchlist_limit` trigger (migration 003), since app checks run as the
+member and can be skipped by calling Supabase directly. It raises
+`WATCHLIST_LIMIT_ERROR`, which both apps map to the shared `SHELF_FULL_MESSAGE`. The limit
+and the premium rule are duplicated in that SQL: change them together.
+
+### Billing
+
+- **Premium is decided by `hasPremium(rows)`** in `packages/shared/src/premium.ts`,
+  over *all* of a member's `subscriptions` rows (one per platform — `stripe`,
+  `apple`, `google`; migration 002). Web calls it through `userHasPremium()` /
+  `getMembership()` in `src/lib/billing.ts`, mobile through `isPremium()` in
+  `src/lib/premium.ts`. Never `.maybeSingle()` the subscriptions table.
+  Gated today: the unlimited shelf and New release alerts (mobile). TV episode
+  tracking is deliberately free. A new Premium feature gates on the same rule,
+  and needs a database check too if members could bypass the app.
+- **Only the `stripe-webhook` Edge Function writes `subscriptions` and
+  `stripe_customers`** (service role; members have SELECT-only RLS). The web
+  app's `src/lib/actions/billing.ts` just starts Checkout / portal sessions and
+  redirects; it never trusts the return from Checkout. Don't add insert/update
+  policies to either table — that lets a member grant themselves premium or
+  open someone else's billing portal.
+- The Stripe client is `getStripe()` (`src/lib/stripe.ts`, `server-only`), null
+  when `STRIPE_SECRET_KEY` is unset. Without it (or without readable prices) the
+  Membership page hides the Premium section entirely, unless the member already
+  has Premium or a past subscription — so `main` can merge before billing launches. Prices and the price
+  amounts live in Stripe (`STRIPE_PRICE_MONTHLY`/`_ANNUAL`), not in code.
+- **Mobile sells Premium through RevenueCat** (`apps/mobile/src/lib/purchases.ts`;
+  App User ID = Supabase user id). `revenuecat-webhook` and `revenuecat-sync`
+  write the `apple` / `google` / `test` rows via `supabase/functions/_shared/revenuecat.ts`;
+  the app never writes Premium. `test` is RevenueCat's Test Store, used by
+  development builds (migration 004); those rows only count while the
+  `REVENUECAT_ALLOW_TEST_STORE` secret is `true`, since the Test Store key is
+  public and test purchases are free. Unset it before launch. On iOS, never link to web billing or the
+  website to buy (App Review steering rules) — a Stripe member just sees
+  "You have Premium through your web membership." Setup: mobile README →
+  "In-app purchases (RevenueCat)".
+- Edge Functions live in `supabase/functions/` (Deno, `npm:` imports) and are
+  outside Turbo's lint/typecheck — check them with `npx deno check <file>` and
+  test `_shared` with `npx deno test supabase/functions/_shared/`.
+  Setup and deploy steps: `apps/web/README.md` → "Billing (Stripe)".
+- **Stay on test keys until the Worker is on Workers Paid** (PLAN.md Phase 4
+  step 5): a premium shelf breaks past ~45 titles on the free plan. The Worker
+  was 2.5 MiB gzipped of the free plan's 3 MiB after adding `stripe`.
 
 ### Supabase clients
 
@@ -244,8 +316,54 @@ still a TODO.
 - `@/lib/supabase/client` — `createClient()` for client components (browser).
 - `requireUser(nextPath)` from `@/lib/auth` redirects to `/login?next=…` unless a
   session is present. `/watchlist` and `/profile` call it as their first
-  statement. There is no global session refresh — supabase-js handles refresh in
-  the browser.
+  statement. The server-side session refresh happens only in
+  `src/middleware.ts`, on those routes and `/auth/callback`; elsewhere supabase-js
+  refreshes in the browser.
+
+**Email confirmation** also goes through the web app for both apps: the
+Supabase "Confirm signup" template links to `/auth/confirm?token_hash=…`
+(`src/app/auth/confirm/route.ts`), which verifies with a cookie-less client
+and redirects to `/login?confirmed=1` for `SiteNotice` in the root
+layout. It must not sign anyone in (login CSRF); the member signs in after.
+
+**Account deletion** is in both apps' Membership screens and goes through the
+`delete-account` Edge Function, called with the member's own session (web calls
+it from the browser, not a server action). It closes the Stripe customer first
+and aborts if that fails, then deletes the RevenueCat subscriber and the auth
+user; every table cascades from `auth.users`. A new member table must reference
+`auth.users ON DELETE CASCADE` too, and a new webhook that writes member rows
+must treat `isDeletedMember()` (`_shared/deleted-member.ts`) as "acknowledge,
+don't retry". The success notice is `SiteNotice` (root layout, `?account=deleted`).
+
+**Launch measurement** (migration 005). The app `waitlist` has RLS on and no
+policies: write only through `join_waitlist()` (SECURITY DEFINER, granted to
+anon), which returns nothing so the form can't reveal who's listed; store the
+exact consent wording (`APP_NEWS_CONSENT_TEXT`) with each row for CASL. Sign-up
+source lives on `profiles` (`utm_*`, `heard_from`, `app_news_opt_in`):
+`AttributionCapture` (root layout, browser-only) keeps first-touch UTM tags
+in the `cv_attribution` cookie, the signup action passes them in
+`signUp`'s `options.data`, and `handle_new_user` copies them after cleaning
+every value, because a failed CHECK there would block the sign-up itself.
+Google/Apple sign-ups get the tags in `/auth/callback`. Refused adds go to
+`shelf_limit_hits` from both apps' `addToWatchlist` (the limit trigger can't log
+them; its exception rolls back). `heard_from` values live in
+`HEARD_FROM_OPTIONS` and the migration's CHECK; change both together. The
+Monday numbers are `supabase/queries/weekly-metrics.sql`.
+
+**Password reset** goes through the web app for both apps: `requestPasswordReset`
+and `resetPassword` in `src/app/auth/actions.ts`, pages `/forgot-password` and
+`/reset-password`. The Supabase "Reset password" email template must link to
+`/reset-password?token_hash=…` (web README → "Password reset"). The token is
+spent only on form submit, never on page load, because mail scanners open links.
+
+**Add to shelf while signed out** links to `/signup?next=<title>` and saves the
+title in localStorage (`src/lib/pending-add.ts`). `PendingAddCompleter` (root
+layout) adds it once a session exists, wherever sign-in lands, and fires
+`SHELF_CHANGED_EVENT` so a mounted `AddToWatchlistButton` re-reads its state.
+localStorage, not `next`, carries it through email confirmation, which drops
+query parameters. Title pages build their link previews with `shareMetadata()`
+(`src/lib/share-metadata.ts`, TMDB backdrop or poster); no generated per-title
+image until Workers Paid.
 
 The database schema, RLS policies, and the `handle_new_user` trigger (auto-creates a
 `profiles` row per auth user) live in `supabase/migrations/`.

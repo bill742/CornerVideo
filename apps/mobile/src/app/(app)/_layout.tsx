@@ -3,18 +3,27 @@ import { Stack } from "expo-router";
 import { AppState } from "react-native";
 
 import { syncThemeFromProfile } from "@/lib/appearance";
+import { useAuth } from "@/lib/auth-context";
 import { syncReminders } from "@/lib/reminders";
 import { useBrand } from "@/lib/theme";
 
 export default function AppLayout() {
   const { colors } = useBrand();
+  const { session } = useAuth();
+  const userId = session?.user.id;
+
+  // The profile's theme (possibly set on the web or another device) overrides
+  // the device's copy. Keyed on the user rather than run once on mount: guests
+  // use this layout too, and a sync made signed out would never be retried
+  // after sign-in.
+  useEffect(() => {
+    if (userId) syncThemeFromProfile();
+  }, [userId]);
 
   // Scheduled reminders only know the dates TMDB had at the last sync, so
-  // re-sync whenever the signed-in app opens or comes back to the foreground.
+  // re-sync whenever the app opens or comes back to the foreground. For a
+  // guest the sync just clears any leftovers.
   useEffect(() => {
-    // Signed in from here on, so the profile's theme (possibly set on the web
-    // or another device) can override the device's copy.
-    syncThemeFromProfile();
     syncReminders();
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") syncReminders();
