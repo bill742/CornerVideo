@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { Calendar, Star, Tv } from "lucide-react";
 
+import { DetailBackdrop } from "@/components/media/detail-backdrop";
 import { CastAndCrewInfo } from "@/components/movies/cast-and-crew-info";
 import { TrailerButton } from "@/components/movies/trailer-button";
 import { Badge } from "@/components/ui/badge";
@@ -75,27 +76,11 @@ export default async function TVShowPage({
   return (
     <ViewTransition default="none" enter="fade-in">
       <div className="min-h-screen pb-12">
-        {/* Backdrop */}
-        <div className="relative h-[60vh] w-full">
-          {show.backdrop_path && (
-            <>
-              <Image
-                src={`${process.env.NEXT_PUBLIC_API_IMAGE_PATH}original${show.backdrop_path}`}
-                alt={show.name}
-                fill
-                // Spans the layout's content column, which caps at max-w-7xl
-                // less its px-8 gutters.
-                sizes="(min-width: 1280px) 1216px, 100vw"
-                className="object-cover"
-                priority
-              />
-              <div className="from-background via-background/80 to-background/20 absolute inset-0 bg-linear-to-t" />
-            </>
-          )}
-        </div>
+        {/* Backdrop, from 768px up; phones start with the poster */}
+        <DetailBackdrop alt={show.name} path={show.backdrop_path} />
 
         {/* Content */}
-        <div className="relative container -mt-48 space-y-8">
+        <div className="relative container space-y-8 pt-8 md:-mt-48 md:pt-0">
           <div className="flex flex-col gap-8 md:flex-row">
             {/* Poster */}
             <div className="shrink-0">
