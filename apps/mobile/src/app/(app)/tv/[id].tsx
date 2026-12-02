@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import type { CastAndCrew, TVShow } from "@moviewatchlist/shared";
 
 import { CastRow } from "@/components/cast-row";
+import { TrailerButton } from "@/components/trailer-button";
 import { WatchlistButton } from "@/components/watchlist-button";
 import { tmdb } from "@/lib/tmdb";
 import { VhsLoader } from "@/components/vhs-loader";
@@ -89,8 +90,9 @@ export default function TVDetailScreen() {
             </View>
           ) : null}
 
-          <View className="mt-5">
+          <View className="mt-5 gap-3">
             <WatchlistButton mediaType="tv" tmdbId={show.id} />
+            <TrailerButton mediaType="tv" tmdbId={show.id} />
           </View>
 
           {show.overview ? (

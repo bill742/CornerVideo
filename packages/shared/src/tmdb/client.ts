@@ -7,6 +7,7 @@ import type {
   PersonTVCredit,
   TVSeason,
   TVShow,
+  Video,
 } from "../types";
 
 /** How far back a release still counts as "current" for the home rows. */
@@ -84,6 +85,28 @@ export function createTmdbClient({
     return result?.results ?? null;
   }
 
+  /**
+   * The YouTube key of a title's official trailer (or teaser), or null. The
+   * rules match web's getMovieTrailer / getTVTrailer, so both apps show the
+   * same video: movies also require a 1080p upload, shows don't.
+   */
+  async function trailerKey(
+    path: string,
+    requireHd: boolean,
+  ): Promise<string | null> {
+    const videos = await fetchApiList<Video>(
+      `${baseUrl}/${path}/videos?language=en-US`,
+    );
+    const trailer = videos?.find(
+      (video) =>
+        video.site === "YouTube" &&
+        (video.type === "Trailer" || video.type === "Teaser") &&
+        video.official === true &&
+        (!requireHd || video.size === 1080),
+    );
+    return trailer?.key ?? null;
+  }
+
   /** TMDB release types: 2 and 3 are theatrical (limited and wide), 4 is digital. */
   function discoverByReleaseType(
     region: string,
@@ -119,6 +142,11 @@ export function createTmdbClient({
       id: number | string,
     ): Promise<{ cast: CastAndCrew[]; crew: CastAndCrew[] } | null> {
       return fetchApi(`${baseUrl}/movie/${id}/credits?language=en-US`);
+    },
+
+    /** YouTube key of the movie's official trailer, or null if it has none. */
+    getMovieTrailer(id: number | string): Promise<string | null> {
+      return trailerKey(`movie/${id}`, true);
     },
 
     getNowPlayingMovies(region: string): Promise<Movie[] | null> {
@@ -208,6 +236,11 @@ export function createTmdbClient({
       id: number | string,
     ): Promise<{ cast: CastAndCrew[]; crew: CastAndCrew[] } | null> {
       return fetchApi(`${baseUrl}/tv/${id}/credits?language=en-US`);
+    },
+
+    /** YouTube key of the show's official trailer, or null if it has none. */
+    getTVTrailer(id: number | string): Promise<string | null> {
+      return trailerKey(`tv/${id}`, false);
     },
 
     // ─── People ─────────────────────────────────────────────────────────────
