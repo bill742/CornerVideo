@@ -34,7 +34,11 @@ export interface Video {
   id: string;
   key: string;
   name: string;
+  /** TMDB marks a studio's own uploads as official. */
+  official?: boolean;
   site: string;
+  /** Vertical resolution, e.g. 1080. */
+  size?: number;
   type: string;
 }
 
