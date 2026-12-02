@@ -5,14 +5,26 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { BookMarked, BookPlus } from "lucide-react";
+import { BookMarked, BookPlus, ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 import { addToWatchlist, removeFromWatchlist } from "@/lib/actions/watchlist";
 import { SHELF_CHANGED_EVENT, savePendingAdd } from "@/lib/pending-add";
 import { createClient } from "@/lib/supabase/client";
-import type { MediaType } from "@/types";
+import {
+  ADD_TO_SHELF_STATUSES,
+  type MediaType,
+  WATCH_STATUS_LABELS,
+  type WatchStatus,
+} from "@/types";
 
 interface Props {
   mediaType: MediaType;
@@ -103,35 +115,60 @@ function AddToWatchlistButton({ mediaType, tmdbId }: Props) {
     return null;
   }
 
-  // Signed out: the same label, leading to sign-up. The title is remembered
-  // and added once they've signed in (PendingAddCompleter), even if that
-  // happens after confirming their email.
-  if (onShelf === null) {
-    return (
-      <Button asChild size="lg" variant="outline">
-        <Link
-          href={`/signup?next=${encodeURIComponent(pathname)}`}
-          onClick={() => savePendingAdd(mediaType, tmdbId)}
+  /**
+   * "Add to shelf" opens a menu of starting statuses. Signed out, each choice
+   * leads to sign-up, and the title and status are remembered and added once
+   * they've signed in (PendingAddCompleter), even after confirming their email.
+   */
+  const addMenu = (item: (status: WatchStatus) => React.ReactNode) => (
+    // Not modal: a modal menu marks the rest of the page aria-hidden while
+    // it's open, which hides the page's landmarks and heading from assistive
+    // tech for no gain on a three-item menu. Focus still moves into the menu
+    // and Escape closes it.
+    <DropdownMenu modal={false}>
+      {/* No aria-label: the accessible name is the visible text, so
+          voice-control users can say exactly what they see (WCAG 2.5.3). */}
+      <DropdownMenuTrigger asChild>
+        <Button
+          disabled={pending}
+          // Matches TrailerButton, which sits beside this on both detail
+          // pages and defaults to lg.
+          size="lg"
+          variant="outline"
         >
           <BookPlus className="mr-1.5 h-4 w-4" />
           Add to shelf
+          <ChevronDown className="ml-1 h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-48">
+        <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+          Add as
+        </DropdownMenuLabel>
+        {ADD_TO_SHELF_STATUSES.map(item)}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  if (onShelf === null) {
+    return addMenu((status) => (
+      <DropdownMenuItem asChild key={status}>
+        <Link
+          href={`/signup?next=${encodeURIComponent(pathname)}`}
+          onClick={() => savePendingAdd(mediaType, tmdbId, status)}
+        >
+          {WATCH_STATUS_LABELS[status]}
         </Link>
-      </Button>
-    );
+      </DropdownMenuItem>
+    ));
   }
 
-  const handleClick = () => {
+  /** Runs a shelf write, saying why it failed and re-reading the real state. */
+  const write = (action: () => Promise<void>) => {
     startTransition(async () => {
       setError(null);
       try {
-        if (onShelf) {
-          await removeFromWatchlist(tmdbId, mediaType);
-          setOnShelf(false);
-        } else {
-          const { error: addError } = await addToWatchlist(tmdbId, mediaType);
-          if (addError) throw new Error(addError);
-          setOnShelf(true);
-        }
+        await action();
       } catch (actionError) {
         // Say why (e.g. the free-tier limit) and re-read the real state, so
         // the label never claims a change that didn't happen.
@@ -145,25 +182,37 @@ function AddToWatchlistButton({ mediaType, tmdbId }: Props) {
     });
   };
 
+  const add = (status: WatchStatus) =>
+    write(async () => {
+      const { error: addError } = await addToWatchlist(
+        tmdbId,
+        mediaType,
+        status
+      );
+      if (addError) throw new Error(addError);
+      setOnShelf(true);
+    });
+
+  const remove = () =>
+    write(async () => {
+      await removeFromWatchlist(tmdbId, mediaType);
+      setOnShelf(false);
+    });
+
   return (
     <div className="flex flex-col gap-2">
-      {/* No aria-label: the accessible name is the visible text, so
-          voice-control users can say exactly what they see (WCAG 2.5.3). */}
-      <Button
-        disabled={pending}
-        onClick={handleClick}
-        // Matches TrailerButton, which sits beside this on both detail pages
-        // and defaults to lg. At sm this rendered 32px against its 40px.
-        size="lg"
-        variant={onShelf ? "default" : "outline"}
-      >
-        {onShelf ? (
+      {onShelf ? (
+        <Button disabled={pending} onClick={remove} size="lg">
           <BookMarked className="mr-1.5 h-4 w-4" />
-        ) : (
-          <BookPlus className="mr-1.5 h-4 w-4" />
-        )}
-        {onShelf ? "Remove from shelf" : "Add to shelf"}
-      </Button>
+          Remove from shelf
+        </Button>
+      ) : (
+        addMenu((status) => (
+          <DropdownMenuItem key={status} onSelect={() => add(status)}>
+            {WATCH_STATUS_LABELS[status]}
+          </DropdownMenuItem>
+        ))
+      )}
       {error && (
         <p className="text-destructive max-w-xs text-sm" role="alert">
           {error}

@@ -1,4 +1,8 @@
-import type { MediaType } from "@/types";
+import {
+  ADD_TO_SHELF_STATUSES,
+  type MediaType,
+  type WatchStatus,
+} from "@/types";
 
 /**
  * The title a signed-out visitor tried to put on their shelf, kept in
@@ -12,6 +16,8 @@ import type { MediaType } from "@/types";
 interface PendingAdd {
   mediaType: MediaType;
   savedAt: number;
+  /** The status picked from the Add to shelf menu. */
+  status: WatchStatus;
   tmdbId: number;
 }
 
@@ -23,8 +29,12 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 /** Fired on window after the shelf changes outside an AddToWatchlistButton. */
 const SHELF_CHANGED_EVENT = "cv:shelf-changed";
 
-function savePendingAdd(mediaType: MediaType, tmdbId: number) {
-  const value: PendingAdd = { mediaType, savedAt: Date.now(), tmdbId };
+function savePendingAdd(
+  mediaType: MediaType,
+  tmdbId: number,
+  status: WatchStatus
+) {
+  const value: PendingAdd = { mediaType, savedAt: Date.now(), status, tmdbId };
   try {
     window.localStorage.setItem(PENDING_ADD_KEY, JSON.stringify(value));
   } catch {
@@ -58,7 +68,13 @@ function readPendingAdd(): PendingAdd | null {
       (value.tmdbId as number) > 0 &&
       typeof value.savedAt === "number" &&
       Date.now() - value.savedAt < MAX_AGE_MS;
-    if (valid) return value as PendingAdd;
+    if (valid) {
+      // Saved before the menu existed, or tampered with: add it as before.
+      const status = ADD_TO_SHELF_STATUSES.includes(value.status as WatchStatus)
+        ? (value.status as WatchStatus)
+        : "want_to_watch";
+      return { ...(value as PendingAdd), status };
+    }
   } catch {
     // Fall through and drop it.
   }
