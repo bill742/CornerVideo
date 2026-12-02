@@ -7,8 +7,12 @@ Guidance for Claude Code when working in this repository.
 **Corner Video** (formerly the placeholder "MovieWatchlist", which survives in
 package names, the repo folder and the Cloudflare Worker name) is a cross-platform product (web + mobile) for browsing
 TMDB movie/TV data, tracking a personal watchlist, and marking episodes watched.
-It is being built out per `PLAN.md` — **Phases 1 and 2 are complete** (monorepo,
-Supabase auth + database, watchlist, TV shows). **Phase 3 (Expo mobile app) is in
+It is being built out per `PLAN.md` — **Phase 1 is complete** (monorepo,
+Supabase auth + database, watchlist). **Phase 2 is partly done**: TV shows and
+episode tracking are built (items 1–3), but the release calendar, custom lists and
+Trakt OAuth/import (items 4–6) are not started — the `custom_lists`,
+`custom_list_items` and `trakt_connections` tables exist in migration 001 with no
+app code behind them. **Phase 3 (Expo mobile app) is in
 progress**: the core app is built — auth plus a tabbed app (browse / search /
 watchlist), movie & TV detail screens, and season/episode tracking, all sharing the
 Supabase project and TMDB client with web (PLAN.md Phase 3 items 1–5), plus
@@ -17,7 +21,9 @@ Build is configured (item 7: `apps/mobile/eas.json`, bundle ID/package
 `app.cornervideo`); the first TestFlight/Play internal builds are still
 outstanding — see the mobile README's "Builds and releases" section. **Phase 4 (payments) has
 started**: web Stripe billing and mobile RevenueCat purchases are built and
-run in test mode (see "Billing" below); Trakt sync is still to come. Read `PLAN.md` for the roadmap, schema rationale, and
+run in test mode (see "Billing" below); live keys wait on the Workers Paid
+upgrade (PLAN.md Phase 4 step 5). **Phase 5** (Trakt sync, streaming
+availability, advanced filters, watch stats) is not started. Read `PLAN.md` for the roadmap, schema rationale, and
 the free/premium feature split.
 
 ## Brand
@@ -378,7 +384,9 @@ Defined in `apps/web/.env` (see `.env.example`):
 - `NEXT_PUBLIC_SITE_URL` (the brand name is `BRAND.name` in `@moviewatchlist/shared`, not an env var)
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-The TMDB token no longer reaches the browser. `src/data/loaders.ts`,
+The TMDB token no longer reaches the browser. (The token that was public in early
+deploys was rotated again on Dec 2, 2026, since it was unclear whether it had been
+rotated when the leak was found.) `src/data/loaders.ts`,
 `src/data/tv-loaders.ts`, and `src/utils/fetch-apis.ts` all `import "server-only"`, so
 importing them from a `"use client"` component is a build error. Client components use
 `src/data/client-loaders.ts`, which calls the route handlers under `src/app/api`. When
