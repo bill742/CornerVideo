@@ -3,12 +3,14 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Platform,
   Pressable,
   Text,
   View,
 } from "react-native";
 import type { MediaType, WatchStatus } from "@moviewatchlist/shared";
 import {
+  ADD_TO_SHELF_STATUSES,
   WATCH_STATUS_LABELS,
   WATCH_STATUS_OPTIONS,
 } from "@moviewatchlist/shared";
@@ -56,6 +58,76 @@ async function offerAlerts(tmdbId: number, mediaType: MediaType) {
   );
 }
 
+interface StatusSheetProps {
+  /** The title's status, ticked in the list; null when adding. */
+  current: WatchStatus | null;
+  heading?: string;
+  onClose: () => void;
+  /** iOS only: runs once the sheet has finished sliding away. */
+  onDismiss?: () => void;
+  onRemove?: () => void;
+  onSelect: (status: WatchStatus) => void;
+  options: WatchStatus[];
+  visible: boolean;
+}
+
+/** The bottom sheet of statuses, for adding a title or changing its status. */
+function StatusSheet({
+  current,
+  heading,
+  onClose,
+  onDismiss,
+  onRemove,
+  onSelect,
+  options,
+  visible,
+}: StatusSheetProps) {
+  return (
+    <Modal
+      animationType="slide"
+      onDismiss={onDismiss}
+      onRequestClose={onClose}
+      transparent
+      visible={visible}
+    >
+      <Pressable className="flex-1 justify-end bg-black/60" onPress={onClose}>
+        <View className="rounded-t-3xl bg-surface px-4 pb-10 pt-3">
+          <View className="mb-3 self-center h-1 w-10 rounded-full bg-line" />
+          {heading ? (
+            <Text className="px-4 pb-2 text-sm text-muted">{heading}</Text>
+          ) : null}
+          {options.map((option) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: current === option }}
+              className="flex-row items-center justify-between rounded-md px-4 py-4 active:bg-line"
+              key={option}
+              onPress={() => onSelect(option)}
+            >
+              <Text className="text-base text-fg">
+                {WATCH_STATUS_LABELS[option]}
+              </Text>
+              {current === option ? (
+                <Text className="text-base text-fg">✓</Text>
+              ) : null}
+            </Pressable>
+          ))}
+          {onRemove ? (
+            <Pressable
+              accessibilityRole="button"
+              className="mt-1 rounded-md px-4 py-4 active:bg-line"
+              onPress={onRemove}
+            >
+              <Text className="text-base text-primary">Remove from shelf</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </Pressable>
+    </Modal>
+  );
+}
+StatusSheet.displayName = "StatusSheet";
+
 function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
   const { colors } = useBrand();
   const { session } = useAuth();
@@ -69,6 +141,10 @@ function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  // A guest's pick, held until the add sheet has gone: iOS can't present the
+  // sign-in prompt while another modal is still on screen.
+  const pendingAdd = useRef<WatchStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Re-read when the member changes: signing in may reveal the title is
@@ -86,11 +162,11 @@ function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
   }, [mediaType, tmdbId, userId]);
 
   /**
-   * Adds the title. Also the action resumed after a guest signs in from the
-   * prompt, when the account may already have it shelved: keep that status
-   * rather than resetting it to "Want to watch".
+   * Adds the title at the status picked. Also the action resumed after a guest
+   * signs in from the prompt, when the account may already have it shelved:
+   * keep that status rather than overwriting it.
    */
-  async function add() {
+  async function add(next: WatchStatus) {
     writes.current += 1;
     setBusy(true);
     setError(null);
@@ -100,10 +176,11 @@ function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
         setStatus(existing);
         return;
       }
-      await addToWatchlist(tmdbId, mediaType);
-      setStatus("want_to_watch");
+      await addToWatchlist(tmdbId, mediaType, next);
+      setStatus(next);
       syncReminders();
-      offerAlerts(tmdbId, mediaType);
+      // Alerts are for titles still to watch; a watched one gets none.
+      if (next !== "watched") offerAlerts(tmdbId, mediaType);
     } catch (actionError) {
       // Say why (e.g. the free-tier limit) rather than failing silently.
       // Status only changes after a successful write, so it's still accurate.
@@ -117,8 +194,19 @@ function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
     }
   }
 
-  function onAdd() {
-    runWithAccount(add);
+  function onPickAdd(next: WatchStatus) {
+    setAddOpen(false);
+    if (userId || Platform.OS !== "ios") {
+      runWithAccount(() => add(next));
+    } else {
+      pendingAdd.current = next;
+    }
+  }
+
+  function onAddSheetDismissed() {
+    const next = pendingAdd.current;
+    pendingAdd.current = null;
+    if (next) runWithAccount(() => add(next));
   }
 
   async function onSelectStatus(next: WatchStatus) {
@@ -184,7 +272,7 @@ function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
           accessibilityRole="button"
           className="h-12 items-center justify-center rounded-md bg-primary active:opacity-80"
           disabled={busy}
-          onPress={onAdd}
+          onPress={() => setAddOpen(true)}
         >
           {busy ? (
             <ActivityIndicator color={colors.onPrimary} />
@@ -195,6 +283,16 @@ function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
           )}
         </Pressable>
         {errorText}
+
+        <StatusSheet
+          current={null}
+          heading="Add as"
+          onClose={() => setAddOpen(false)}
+          onDismiss={onAddSheetDismissed}
+          onSelect={onPickAdd}
+          options={ADD_TO_SHELF_STATUSES}
+          visible={addOpen}
+        />
       </>
     );
   }
@@ -216,41 +314,14 @@ function WatchlistButton({ mediaType, tmdbId }: WatchlistButtonProps) {
       </Pressable>
       {errorText}
 
-      <Modal
-        animationType="slide"
-        onRequestClose={() => setPickerOpen(false)}
-        transparent
+      <StatusSheet
+        current={status}
+        onClose={() => setPickerOpen(false)}
+        onRemove={onRemove}
+        onSelect={onSelectStatus}
+        options={WATCH_STATUS_OPTIONS}
         visible={pickerOpen}
-      >
-        <Pressable
-          className="flex-1 justify-end bg-black/60"
-          onPress={() => setPickerOpen(false)}
-        >
-          <View className="rounded-t-3xl bg-surface px-4 pb-10 pt-3">
-            <View className="mb-3 self-center h-1 w-10 rounded-full bg-line" />
-            {WATCH_STATUS_OPTIONS.map((option) => (
-              <Pressable
-                className="flex-row items-center justify-between rounded-md px-4 py-4 active:bg-line"
-                key={option}
-                onPress={() => onSelectStatus(option)}
-              >
-                <Text className="text-base text-fg">
-                  {WATCH_STATUS_LABELS[option]}
-                </Text>
-                {status === option ? (
-                  <Text className="text-base text-fg">✓</Text>
-                ) : null}
-              </Pressable>
-            ))}
-            <Pressable
-              className="mt-1 rounded-md px-4 py-4 active:bg-line"
-              onPress={onRemove}
-            >
-              <Text className="text-base text-primary">Remove from shelf</Text>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Modal>
+      />
     </>
   );
 }

@@ -59,7 +59,8 @@ function PendingAddCompleter() {
         clearPendingAdd();
         const { error } = await addToWatchlist(
           pending.tmdbId,
-          pending.mediaType
+          pending.mediaType,
+          pending.status
         );
         window.dispatchEvent(new Event(SHELF_CHANGED_EVENT));
         setResult({

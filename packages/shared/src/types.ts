@@ -330,6 +330,16 @@ export const WATCH_STATUS_OPTIONS: WatchStatus[] = [
   "dropped",
 ];
 
+/**
+ * The statuses Add to shelf offers. "Dropped" is left out: nobody adds a title
+ * they've given up on, and it's still there to pick once a title is shelved.
+ */
+export const ADD_TO_SHELF_STATUSES: WatchStatus[] = [
+  "want_to_watch",
+  "watching",
+  "watched",
+];
+
 // ─── Free-tier limits ─────────────────────────────────────────────────────────
 
 /** Also enforced by the database (migration 003) — change both together. */

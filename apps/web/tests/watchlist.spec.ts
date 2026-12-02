@@ -39,7 +39,12 @@ function fixturesFor(projectName: string) {
  * the page itself is served from cache, so the markup lands long before the
  * button does.
  */
-async function setWatchlisted(page: Page, path: string, wanted: boolean) {
+async function setWatchlisted(
+  page: Page,
+  path: string,
+  wanted: boolean,
+  addAs = "Want to watch"
+) {
   const target = wanted ? "Remove from shelf" : "Add to shelf";
 
   await page.goto(path);
@@ -50,12 +55,28 @@ async function setWatchlisted(page: Page, path: string, wanted: boolean) {
   await expect(toggle).toBeVisible({ timeout: 20_000 });
 
   if ((await toggle.innerText()).trim() !== target) {
-    await toggle.click();
+    if (wanted) {
+      // Add to shelf opens a menu of starting statuses. Retried because a
+      // click before hydration doesn't open it (WebKit, mostly).
+      await openAddMenu(page);
+      await page.getByRole("menuitem", { name: addAs }).click();
+    } else {
+      await toggle.click();
+    }
 
     // The label flips only after the server action resolves, so this confirms
     // the write landed rather than just a local state change.
     await expect(toggle).toHaveAccessibleName(target, { timeout: 15_000 });
   }
+}
+
+/** Opens the Add to shelf menu, retrying a click that lands before hydration. */
+async function openAddMenu(page: Page) {
+  const add = page.getByRole("button", { name: "Add to shelf" });
+  await expect(async () => {
+    if (!(await page.getByRole("menu").isVisible())) await add.click();
+    await expect(page.getByRole("menu")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Rows are matched by link href so the assertions do not depend on TMDB copy. */
@@ -186,6 +207,38 @@ test.describe("Watchlist", () => {
     await expect(
       page.getByRole("button", { name: "Add to shelf" })
     ).toBeVisible();
+  });
+
+  test("Add to shelf starts a title at the status picked", async ({
+    page,
+  }, testInfo) => {
+    const { tvPath } = fixturesFor(testInfo.project.name);
+    await setWatchlisted(page, tvPath, false);
+    await setWatchlisted(page, tvPath, true, "Watching");
+
+    await page.goto("/watchlist");
+    await page.getByRole("button", { exact: true, name: "TV Shows" }).click();
+    await expect(rowFor(page, tvPath).getByRole("combobox")).toHaveValue(
+      "watching"
+    );
+  });
+
+  test("The Add to shelf menu has no accessibility issues", async ({
+    page,
+  }, testInfo) => {
+    const { tvPath } = fixturesFor(testInfo.project.name);
+    await setWatchlisted(page, tvPath, false);
+
+    await openAddMenu(page);
+    await expect(page.getByRole("menuitem")).toHaveCount(3);
+
+    // Radix renders the open menu at the end of <body>, outside the page's
+    // landmarks, as floating menus are. The page itself is scanned with
+    // "region" on by the other accessibility specs.
+    const results = await new AxeBuilder({ page })
+      .disableRules(["region"])
+      .analyze();
+    expect(results.violations).toEqual([]);
   });
 
   test("Should not have any automatically detectable accessibility issues", async ({

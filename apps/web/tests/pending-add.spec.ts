@@ -42,11 +42,17 @@ test.describe("Add to shelf while signed out", () => {
   }) => {
     await page.goto("/movies/155");
 
-    const add = page.getByRole("link", { name: "Add to shelf" });
+    const add = page.getByRole("button", { name: "Add to shelf" });
     await expect(add).toBeVisible({ timeout: 20_000 });
-    await expect(add).toHaveAttribute("href", "/signup?next=%2Fmovies%2F155");
-
     await add.click();
+
+    // Each starting status leads to sign-up.
+    const watching = page.getByRole("menuitem", { name: "Watching" });
+    await expect(watching).toHaveAttribute(
+      "href",
+      "/signup?next=%2Fmovies%2F155"
+    );
+    await watching.click();
     await page.waitForURL(/\/signup\?next=%2Fmovies%2F155/);
 
     const pending = await page.evaluate(
@@ -55,6 +61,7 @@ test.describe("Add to shelf while signed out", () => {
     );
     expect(JSON.parse(pending ?? "null")).toMatchObject({
       mediaType: "movie",
+      status: "watching",
       tmdbId: 155,
     });
 
