@@ -21,7 +21,7 @@ function HeaderContent({ onSearchSubmit }: HeaderContentProps = {}) {
         </Link>
       </Button>
       <Search onSubmit={onSearchSubmit} />
-      <UserMenu />
+      <UserMenu onNavigate={onSearchSubmit} />
     </>
   );
 }

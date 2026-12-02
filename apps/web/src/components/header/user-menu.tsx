@@ -18,7 +18,12 @@ import {
 
 import { createClient } from "@/lib/supabase/client";
 
-function UserMenu() {
+interface UserMenuProps {
+  /** Called after a nav click, so the mobile sheet can close. */
+  onNavigate?: () => void;
+}
+
+function UserMenu({ onNavigate }: UserMenuProps = {}) {
   const [pending, startTransition] = useTransition();
   // `undefined` means "not resolved yet" — distinct from `null` (signed out),
   // so the first paint renders neutral space rather than flashing "Sign in" at
@@ -83,57 +88,68 @@ function UserMenu() {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button aria-label="User menu" size="icon" variant="ghost">
-          <User className="h-5 w-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <div className="text-muted-foreground truncate px-2 py-1.5 text-xs">
-          {email}
-        </div>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/watchlist">
-            <BookMarked className="mr-2 h-4 w-4" />
-            My Shelf
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/profile">
-            <IdCard className="mr-2 h-4 w-4" />
-            Membership
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="text-destructive focus:text-destructive"
-          disabled={pending}
-          onSelect={() =>
-            startTransition(async () => {
-              // Signing out in the browser rather than through the server
-              // action. The action redirected, and a server-action redirect
-              // makes React re-render the root layout on the client — where
-              // next-themes keeps a <script> that React will not execute,
-              // warning on every sign-out. Clearing the session here drops the
-              // same cookies, fires onAuthStateChange so the header updates
-              // immediately, and leaves the layout alone.
-              //
-              // `local` scope ends this browser's session only. The default is
-              // `global`, which revokes every session the account has — signing
-              // out on a laptop would sign you out on your phone, which is not
-              // what a "Sign out" in this menu implies.
-              await supabase.auth.signOut({ scope: "local" });
-              router.push("/");
-            })
-          }
+    <>
+      {/* One click to the shelf, rather than opening the user menu first. */}
+      <Button
+        asChild
+        className="justify-start"
+        variant={pathname.startsWith("/watchlist") ? "secondary" : "ghost"}
+      >
+        <Link
+          aria-current={pathname.startsWith("/watchlist") ? "page" : undefined}
+          href="/watchlist"
+          onClick={onNavigate}
         >
-          <LogOut className="mr-2 h-4 w-4" />
-          Sign out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <BookMarked className="h-4 w-4" />
+          My Shelf
+        </Link>
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button aria-label="User menu" size="icon" variant="ghost">
+            <User className="h-5 w-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          <div className="text-muted-foreground truncate px-2 py-1.5 text-xs">
+            {email}
+          </div>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <IdCard className="mr-2 h-4 w-4" />
+              Membership
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            disabled={pending}
+            onSelect={() =>
+              startTransition(async () => {
+                // Signing out in the browser rather than through the server
+                // action. The action redirected, and a server-action redirect
+                // makes React re-render the root layout on the client — where
+                // next-themes keeps a <script> that React will not execute,
+                // warning on every sign-out. Clearing the session here drops the
+                // same cookies, fires onAuthStateChange so the header updates
+                // immediately, and leaves the layout alone.
+                //
+                // `local` scope ends this browser's session only. The default is
+                // `global`, which revokes every session the account has — signing
+                // out on a laptop would sign you out on your phone, which is not
+                // what a "Sign out" in this menu implies.
+                await supabase.auth.signOut({ scope: "local" });
+                router.push("/");
+              })
+            }
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }
 

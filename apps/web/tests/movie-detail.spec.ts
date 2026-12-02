@@ -62,4 +62,35 @@ test.describe("Movie detail page", () => {
     // A movie title heading should be visible
     await expect(page.getByRole("heading").first()).toBeVisible();
   });
+
+  test("Phones skip the backdrop and start with the poster", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 812, width: 375 });
+    const backdropRequests: string[] = [];
+    page.on("request", (request) => {
+      if (/image\.tmdb\.org\/t\/p\/(w1280|original)\//.test(request.url()))
+        backdropRequests.push(request.url());
+    });
+
+    await page.goto(`/movies/${KNOWN_MOVIE_ID}`);
+    const poster = page.getByRole("img", { name: KNOWN_MOVIE_TITLE }).first();
+    await expect(poster).toBeVisible();
+
+    // The poster sits near the top instead of under a 60vh backdrop.
+    const box = await poster.boundingBox();
+    expect(box!.y).toBeLessThan(300);
+    expect(backdropRequests).toEqual([]);
+  });
+
+  test("Wider screens still show the backdrop", async ({ page }) => {
+    await page.setViewportSize({ height: 900, width: 1280 });
+    await page.goto(`/movies/${KNOWN_MOVIE_ID}`);
+
+    const backdrop = page.locator("picture img");
+    await expect(backdrop).toBeVisible();
+    await expect
+      .poll(() => backdrop.evaluate((img: HTMLImageElement) => img.currentSrc))
+      .toMatch(/image\.tmdb\.org/);
+  });
 });

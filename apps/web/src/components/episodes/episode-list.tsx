@@ -4,10 +4,13 @@ import { useOptimistic, useTransition } from "react";
 
 import Image from "next/image";
 
-import { CheckCircle2, Circle, Clock } from "lucide-react";
+import { CheckCircle2, Circle, Clock, ListChecks } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 import {
   markEpisodeWatched,
+  markSeasonWatched,
   unmarkEpisodeWatched,
 } from "@/lib/actions/episodes";
 import { parseDate } from "@/lib/utils";
@@ -30,17 +33,34 @@ function EpisodeList({
 }: EpisodeListProps) {
   const [optimisticWatched, addOptimistic] = useOptimistic(
     new Set(watchedEpisodes),
-    (state, episodeNumber: number) => {
+    // A number toggles one episode; an array marks all of them watched.
+    (state, change: number | number[]) => {
       const next = new Set(state);
-      if (next.has(episodeNumber)) {
-        next.delete(episodeNumber);
+      if (Array.isArray(change)) {
+        for (const episodeNumber of change) next.add(episodeNumber);
+      } else if (next.has(change)) {
+        next.delete(change);
       } else {
-        next.add(episodeNumber);
+        next.add(change);
       }
       return next;
     }
   );
   const [, startTransition] = useTransition();
+  const [markingAll, startMarkAll] = useTransition();
+
+  const allWatched =
+    episodes.length > 0 &&
+    episodes.every((episode) => optimisticWatched.has(episode.episode_number));
+
+  const markAll = () => {
+    if (!isLoggedIn || allWatched) return;
+    const episodeNumbers = episodes.map((episode) => episode.episode_number);
+    startMarkAll(async () => {
+      addOptimistic(episodeNumbers);
+      await markSeasonWatched(showTmdbId, seasonNumber, episodeNumbers);
+    });
+  };
 
   const toggle = (episodeNumber: number) => {
     if (!isLoggedIn) return;
@@ -56,95 +76,107 @@ function EpisodeList({
   };
 
   return (
-    <div className="divide-border divide-y">
-      {episodes.map((episode) => {
-        const watched = optimisticWatched.has(episode.episode_number);
-        return (
-          <div
-            key={episode.id}
-            className="flex items-start gap-4 py-4 first:pt-0 last:pb-0"
-          >
-            {/* Still / placeholder */}
-            <div className="bg-muted relative h-18 w-32 shrink-0 overflow-hidden rounded-md">
-              {episode.still_path ? (
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_API_IMAGE_PATH}w300${episode.still_path}`}
-                  alt={episode.name}
-                  fill
-                  // Fixed w-32 container at every breakpoint.
-                  sizes="128px"
-                  className="object-cover"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center">
-                  <Circle className="text-muted-foreground h-6 w-6" />
-                </div>
-              )}
-            </div>
+    <div className="space-y-4">
+      {isLoggedIn && episodes.length > 0 && (
+        <Button disabled={allWatched || markingAll} onClick={markAll}>
+          {allWatched ? (
+            <CheckCircle2 className="h-4 w-4" />
+          ) : (
+            <ListChecks className="h-4 w-4" />
+          )}
+          {allWatched ? "All episodes watched" : "Mark all as watched"}
+        </Button>
+      )}
+      <div className="divide-border divide-y">
+        {episodes.map((episode) => {
+          const watched = optimisticWatched.has(episode.episode_number);
+          return (
+            <div
+              key={episode.id}
+              className="flex items-start gap-4 py-4 first:pt-0 last:pb-0"
+            >
+              {/* Still / placeholder */}
+              <div className="bg-muted relative h-18 w-32 shrink-0 overflow-hidden rounded-md">
+                {episode.still_path ? (
+                  <Image
+                    src={`${process.env.NEXT_PUBLIC_API_IMAGE_PATH}w300${episode.still_path}`}
+                    alt={episode.name}
+                    fill
+                    // Fixed w-32 container at every breakpoint.
+                    sizes="128px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <Circle className="text-muted-foreground h-6 w-6" />
+                  </div>
+                )}
+              </div>
 
-            {/* Info */}
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-muted-foreground text-sm">
-                    E{episode.episode_number}
-                  </span>{" "}
-                  <span className="font-medium">{episode.name}</span>
-                  {watched && (
-                    // The tape's been returned. Decorative: the button
-                    // beside it already announces the watched state.
-                    <span
-                      aria-hidden
-                      className="font-display border-new-release text-new-release ml-2 inline-block -rotate-6 rounded-sm border-2 px-1.5 text-xs font-semibold tracking-wider uppercase"
+              {/* Info */}
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-muted-foreground text-sm">
+                      E{episode.episode_number}
+                    </span>{" "}
+                    <span className="font-medium">{episode.name}</span>
+                    {watched && (
+                      // The tape's been returned. Decorative: the button
+                      // beside it already announces the watched state.
+                      <span
+                        aria-hidden
+                        className="font-display border-new-release text-new-release ml-2 inline-block -rotate-6 rounded-sm border-2 px-1.5 text-xs font-semibold tracking-wider uppercase"
+                      >
+                        Returned
+                      </span>
+                    )}
+                  </div>
+                  {isLoggedIn && (
+                    <button
+                      onClick={() => toggle(episode.episode_number)}
+                      aria-label={watched ? "Mark unwatched" : "Mark watched"}
+                      className="shrink-0 transition-colors"
                     >
-                      Returned
+                      {watched ? (
+                        <CheckCircle2 className="text-new-release h-5 w-5" />
+                      ) : (
+                        <Circle className="text-muted-foreground hover:text-foreground h-5 w-5" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                <div className="text-muted-foreground flex items-center gap-3 text-xs">
+                  {episode.air_date && (
+                    <span>
+                      {/* An explicit locale, so the server render and the
+                        browser format the date the same way. */}
+                      {parseDate(episode.air_date).toLocaleDateString("en-CA", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  )}
+                  {episode.runtime && (
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {episode.runtime}m
                     </span>
                   )}
                 </div>
-                {isLoggedIn && (
-                  <button
-                    onClick={() => toggle(episode.episode_number)}
-                    aria-label={watched ? "Mark unwatched" : "Mark watched"}
-                    className="shrink-0 transition-colors"
-                  >
-                    {watched ? (
-                      <CheckCircle2 className="text-new-release h-5 w-5" />
-                    ) : (
-                      <Circle className="text-muted-foreground hover:text-foreground h-5 w-5" />
-                    )}
-                  </button>
+
+                {episode.overview && (
+                  <p className="text-muted-foreground line-clamp-2 text-sm">
+                    {episode.overview}
+                  </p>
                 )}
               </div>
-
-              <div className="text-muted-foreground flex items-center gap-3 text-xs">
-                {episode.air_date && (
-                  <span>
-                    {/* An explicit locale, so the server render and the
-                        browser format the date the same way. */}
-                    {parseDate(episode.air_date).toLocaleDateString("en-CA", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </span>
-                )}
-                {episode.runtime && (
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {episode.runtime}m
-                  </span>
-                )}
-              </div>
-
-              {episode.overview && (
-                <p className="text-muted-foreground line-clamp-2 text-sm">
-                  {episode.overview}
-                </p>
-              )}
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
