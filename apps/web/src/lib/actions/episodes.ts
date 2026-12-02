@@ -105,9 +105,9 @@ export async function markSeasonWatched(
   seasonNumber: number,
   episodeNumbers: number[]
 ) {
-  if (episodeNumbers.length === 0) return;
   const auth = await getAuthenticatedUser();
   const { supabase, user } = auth;
+  if (episodeNumbers.length === 0) return;
 
   const rows = episodeNumbers.map((episodeNumber) => ({
     episode_number: episodeNumber,
