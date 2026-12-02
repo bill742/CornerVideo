@@ -384,7 +384,9 @@ Defined in `apps/web/.env` (see `.env.example`):
 - `NEXT_PUBLIC_SITE_URL` (the brand name is `BRAND.name` in `@moviewatchlist/shared`, not an env var)
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-The TMDB token no longer reaches the browser. `src/data/loaders.ts`,
+The TMDB token no longer reaches the browser. (The token that was public in early
+deploys was rotated again on Dec 2, 2026, since it was unclear whether it had been
+rotated when the leak was found.) `src/data/loaders.ts`,
 `src/data/tv-loaders.ts`, and `src/utils/fetch-apis.ts` all `import "server-only"`, so
 importing them from a `"use client"` component is a build error. Client components use
 `src/data/client-loaders.ts`, which calls the route handlers under `src/app/api`. When
