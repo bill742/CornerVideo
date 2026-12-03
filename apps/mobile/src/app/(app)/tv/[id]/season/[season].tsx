@@ -36,6 +36,18 @@ export default function SeasonScreen() {
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Set<number>>(new Set());
   const [markingAll, setMarkingAll] = useState(false);
+  // Episodes whose details are open. The season response already carries
+  // them, so opening one costs no TMDB call.
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+
+  const toggleDetails = useCallback((episodeNumber: number) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(episodeNumber)) next.delete(episodeNumber);
+      else next.add(episodeNumber);
+      return next;
+    });
+  }, []);
 
   const { session } = useAuth();
   const { runWithAccount } = useSignInPrompt();
@@ -140,58 +152,110 @@ export default function SeasonScreen() {
       const still = tmdb.imageUrl(item.still_path, "w300");
       const isWatched = watched.has(item.episode_number);
       const isPending = pending.has(item.episode_number);
+      const isOpen = expanded.has(item.episode_number);
+      const largeStill = isOpen ? tmdb.imageUrl(item.still_path, "w780") : null;
+      const details = [
+        item.runtime ? `${item.runtime} min` : null,
+        item.vote_average > 0 ? `★ ${item.vote_average.toFixed(1)}` : null,
+      ].filter(Boolean);
 
       return (
-        <View className="flex-row gap-3 px-4 py-3">
-          <View className="h-16 w-28 overflow-hidden rounded-md bg-line">
-            {still ? (
-              <Image
-                cachePolicy="memory-disk"
-                contentFit="cover"
-                source={{ uri: still }}
-                style={{ height: "100%", width: "100%" }}
-              />
-            ) : null}
-          </View>
-          <View className="flex-1">
-            <Text className="text-sm font-semibold text-fg" numberOfLines={2}>
-              {item.episode_number}. {item.name}
-            </Text>
-            {item.air_date ? (
-              <Text className="mt-1 text-xs text-muted">{item.air_date}</Text>
-            ) : null}
-          </View>
-          <Pressable
-            accessibilityLabel={
-              isWatched ? "Mark as unwatched" : "Mark as watched"
-            }
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: isWatched }}
-            className="h-8 w-8 items-center justify-center self-center rounded-full border"
-            disabled={isPending}
-            onPress={() => runWithAccount(() => toggle(item.episode_number))}
-            style={{
-              backgroundColor: isWatched ? colors.accent : "transparent",
-              borderColor: isWatched ? colors.accent : colors.muted,
-            }}
-          >
-            {isPending ? (
-              <ActivityIndicator
-                color={isWatched ? colors.bg : colors.primary}
-              />
-            ) : isWatched ? (
+        <View className="px-4 py-3">
+          <View className="flex-row gap-3">
+            <Pressable
+              accessibilityHint={isOpen ? undefined : "Shows the synopsis"}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isOpen }}
+              className="flex-1 flex-row gap-3 active:opacity-70"
+              onPress={() => toggleDetails(item.episode_number)}
+            >
+              <View className="h-16 w-28 overflow-hidden rounded-md bg-line">
+                {still ? (
+                  <Image
+                    cachePolicy="memory-disk"
+                    contentFit="cover"
+                    source={{ uri: still }}
+                    style={{ height: "100%", width: "100%" }}
+                  />
+                ) : null}
+              </View>
+              <View className="flex-1">
+                <Text
+                  className="text-sm font-semibold text-fg"
+                  numberOfLines={isOpen ? undefined : 2}
+                >
+                  {item.episode_number}. {item.name}
+                </Text>
+                {item.air_date ? (
+                  <Text className="mt-1 text-xs text-muted">
+                    {item.air_date}
+                  </Text>
+                ) : null}
+              </View>
               <Text
-                className="text-base font-bold"
-                style={{ color: colors.bg }}
+                className="self-center text-xs text-muted"
+                importantForAccessibility="no"
               >
-                ✓
+                {isOpen ? "▲" : "▼"}
               </Text>
-            ) : null}
-          </Pressable>
+            </Pressable>
+            <Pressable
+              accessibilityLabel={
+                isWatched ? "Mark as unwatched" : "Mark as watched"
+              }
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: isWatched }}
+              className="h-8 w-8 items-center justify-center self-center rounded-full border"
+              disabled={isPending}
+              onPress={() => runWithAccount(() => toggle(item.episode_number))}
+              style={{
+                backgroundColor: isWatched ? colors.accent : "transparent",
+                borderColor: isWatched ? colors.accent : colors.muted,
+              }}
+            >
+              {isPending ? (
+                <ActivityIndicator
+                  color={isWatched ? colors.bg : colors.primary}
+                />
+              ) : isWatched ? (
+                <Text
+                  className="text-base font-bold"
+                  style={{ color: colors.bg }}
+                >
+                  ✓
+                </Text>
+              ) : null}
+            </Pressable>
+          </View>
+          {isOpen ? (
+            <View className="mt-3 gap-2">
+              {largeStill ? (
+                <Image
+                  accessible={false}
+                  cachePolicy="memory-disk"
+                  contentFit="cover"
+                  source={{ uri: largeStill }}
+                  style={{
+                    aspectRatio: 16 / 9,
+                    borderRadius: 6,
+                    width: "100%",
+                  }}
+                />
+              ) : null}
+              <Text className="text-sm leading-5 text-fg">
+                {item.overview || "No synopsis yet."}
+              </Text>
+              {details.length > 0 ? (
+                <Text className="text-xs text-muted">
+                  {details.join(" · ")}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       );
     },
-    [colors, pending, runWithAccount, toggle, watched],
+    [colors, expanded, pending, runWithAccount, toggle, toggleDetails, watched],
   );
 
   if (loading) {

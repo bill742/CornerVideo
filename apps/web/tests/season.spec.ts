@@ -91,7 +91,7 @@ test.describe("Season page", () => {
     await page.reload();
 
     const markAll = page.getByRole("button", { name: "Mark all as watched" });
-    await expect(markAll).toBeEnabled();
+    await expect(markAll).toBeEnabled({ timeout: 15_000 });
     const done = page.getByRole("button", { name: "All episodes watched" });
     // The button is server rendered, so a click can land before React attaches
     // its handler and be dropped (WebKit, mostly). Marking twice is harmless.
@@ -134,6 +134,43 @@ test.describe("Season page", () => {
     await expect(
       page.getByRole("button", { name: "Mark all as watched" })
     ).toHaveCount(0);
+
+    await context.close();
+  });
+
+  test("An episode opens to show its details, signed in or not", async ({
+    browser,
+  }) => {
+    // Read-only, so every browser project can share one show.
+    const context = await browser.newContext({ storageState: undefined });
+    const page = await context.newPage();
+    await page.goto("/tv/1399/season/1");
+
+    const episode = page.getByRole("button", { name: /^E1 Winter Is Coming/ });
+    await expect(episode).toHaveAttribute("aria-expanded", "false");
+    const details = page.locator(
+      `#${await episode.getAttribute("aria-controls")}`
+    );
+    await expect(details).toBeHidden();
+
+    // Server rendered, so retry a click that lands before hydration.
+    await expect(async () => {
+      await episode.click();
+      await expect(episode).toHaveAttribute("aria-expanded", "true", {
+        timeout: 2_000,
+      });
+    }).toPass({ timeout: 15_000 });
+
+    await expect(details).toBeVisible();
+    await expect(details).toContainText("Jon Arryn");
+    await expect(details).toContainText("out of 10");
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+
+    await episode.click();
+    await expect(episode).toHaveAttribute("aria-expanded", "false");
+    await expect(details).toBeHidden();
 
     await context.close();
   });
