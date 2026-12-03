@@ -165,6 +165,12 @@ test.describe("Season page", () => {
     await expect(details).toContainText("Jon Arryn");
     await expect(details).toContainText("out of 10");
 
+    // Let the slide-and-fade finish first: mid-fade text is partly transparent
+    // and fails axe's contrast check.
+    await expect
+      .poll(() => details.evaluate((el) => getComputedStyle(el).opacity))
+      .toBe("1");
+
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
 

@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { TVEpisode, TVSeason } from "@moviewatchlist/shared";
 
@@ -228,7 +227,14 @@ export default function SeasonScreen() {
             </Pressable>
           </View>
           {isOpen ? (
-            <View className="mt-3 gap-2">
+            // Fades in while itemLayoutAnimation on the list grows this row
+            // and slides the rows below down (and the reverse on close).
+            // Reanimated skips both when the system's Reduce Motion is on.
+            <Animated.View
+              entering={FadeIn.duration(250)}
+              exiting={FadeOut.duration(150)}
+              style={{ gap: 8, marginTop: 12 }}
+            >
               {largeStill ? (
                 <Image
                   accessible={false}
@@ -250,7 +256,7 @@ export default function SeasonScreen() {
                   {details.join(" · ")}
                 </Text>
               ) : null}
-            </View>
+            </Animated.View>
           ) : null}
         </View>
       );
@@ -285,12 +291,14 @@ export default function SeasonScreen() {
   return (
     <View className="flex-1 bg-bg">
       <Stack.Screen options={{ headerShown: true, title: data.name }} />
-      <FlatList
-        className="flex-1"
+      <Animated.FlatList
         contentContainerStyle={{ paddingBottom: 32, paddingTop: 8 }}
         data={data.episodes}
+        itemLayoutAnimation={LinearTransition.duration(250)}
         keyExtractor={(episode) => String(episode.id)}
         renderItem={renderEpisode}
+        // A plain style: className isn't wired up for Reanimated's list.
+        style={{ flex: 1 }}
       />
 
       {data.episodes.length > 0 ? (
