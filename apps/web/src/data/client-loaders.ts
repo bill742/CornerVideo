@@ -81,6 +81,10 @@ export function getOnTheAirTV(region: string): Promise<TVShow[] | null> {
   );
 }
 
+export function getUpcomingTV(): Promise<TVShow[] | null> {
+  return fetchJSON<TVShow[]>("/api/tv/upcoming");
+}
+
 export function getTVShow(id: string): Promise<TVShow | null> {
   return fetchJSON<TVShow>(`/api/tv/${encodeURIComponent(id)}`);
 }

@@ -10,6 +10,7 @@ import {
   getTVShow,
   getTVTrailer,
   getTrendingTV,
+  getUpcomingTV,
 } from "@/data/client-loaders";
 import { useRegion } from "@/lib/region-context";
 import type { FeaturedItem, TVShow } from "@/types";
@@ -24,6 +25,7 @@ function TVFetcher() {
   } | null>(null);
   const [trendingShows, setTrendingShows] = useState<TVShow[]>([]);
   const [onTheAirShows, setOnTheAirShows] = useState<TVShow[]>([]);
+  const [upcomingShows, setUpcomingShows] = useState<TVShow[]>([]);
   // The region the current rows were fetched for; a region change reads as
   // loading until that region's rows land.
   const [loadedRegion, setLoadedRegion] = useState<string | null>(null);
@@ -34,9 +36,10 @@ function TVFetcher() {
 
     const fetchShows = async () => {
       try {
-        const [trendingData, onTheAirData] = await Promise.all([
+        const [trendingData, onTheAirData, upcomingData] = await Promise.all([
           getTrendingTV(),
           getOnTheAirTV(region),
+          getUpcomingTV(),
         ]);
 
         let featuredResult: typeof featured = null;
@@ -62,6 +65,7 @@ function TVFetcher() {
           setFeatured(featuredResult);
           setTrendingShows((trendingData ?? []).slice(0, 12));
           setOnTheAirShows((onTheAirData ?? []).slice(0, 12));
+          setUpcomingShows((upcomingData ?? []).slice(0, 12));
           setLoadedRegion(region);
         });
       } catch {
@@ -70,6 +74,7 @@ function TVFetcher() {
           setFeatured(null);
           setTrendingShows([]);
           setOnTheAirShows([]);
+          setUpcomingShows([]);
           setLoadedRegion(region);
         });
       }
@@ -98,6 +103,7 @@ function TVFetcher() {
         )}
         <TVShowList shows={trendingShows} heading="Trending This Week" />
         <TVShowList shows={onTheAirShows} heading="Currently Airing" />
+        <TVShowList shows={upcomingShows} heading="Coming Soon" />
       </div>
     </ViewTransition>
   );

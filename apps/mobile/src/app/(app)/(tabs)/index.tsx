@@ -57,6 +57,7 @@ export default function BrowseScreen() {
   const [comingSoon, setComingSoon] = useState<Movie[]>([]);
   const [trendingTV, setTrendingTV] = useState<TVShow[]>([]);
   const [onTheAir, setOnTheAir] = useState<TVShow[]>([]);
+  const [tvComingSoon, setTVComingSoon] = useState<TVShow[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<MediaType>("movie");
 
@@ -74,11 +75,12 @@ export default function BrowseScreen() {
         if (!active || loadedRegion.current === region) return;
 
         // Same rows, sources and 12-title cap as the web home page.
-        const [releases, upcoming, tv, air] = await Promise.all([
+        const [releases, upcoming, tv, air, upcomingTV] = await Promise.all([
           tmdb.getReleaseRows(region),
           tmdb.getUpcomingMovies(region),
           tmdb.getTrendingTV(),
           tmdb.getOnTheAirTV(region),
+          tmdb.getUpcomingTV(),
         ]);
 
         if (!active) return;
@@ -87,6 +89,7 @@ export default function BrowseScreen() {
         setComingSoon((upcoming ?? []).slice(0, 12));
         setTrendingTV((tv ?? []).slice(0, 12));
         setOnTheAir((air ?? []).slice(0, 12));
+        setTVComingSoon((upcomingTV ?? []).slice(0, 12));
         setLoading(false);
         loadedRegion.current = region;
       })();
@@ -165,6 +168,14 @@ export default function BrowseScreen() {
                 onPressItem={openTV}
                 posterFor={(s) => s.poster_path}
                 title="Currently Airing"
+                titleFor={(s) => s.name}
+              />
+              <Row
+                data={tvComingSoon}
+                keyFor={(s) => String(s.id)}
+                onPressItem={openTV}
+                posterFor={(s) => s.poster_path}
+                title="Coming Soon"
                 titleFor={(s) => s.name}
               />
             </>
