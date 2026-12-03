@@ -26,7 +26,7 @@ interface Props {
 }
 
 export default async function ProfilePage({ searchParams }: Props) {
-  const user = await requireUser("/profile");
+  const user = await requireUser("/membership");
 
   const [{ billing, checkout }, profile, membership, prices] =
     await Promise.all([

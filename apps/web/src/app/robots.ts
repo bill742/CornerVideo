@@ -48,8 +48,8 @@ function robots(): MetadataRoute.Robots {
         disallow: [
           "/api/",
           "/search",
-          "/watchlist",
-          "/profile",
+          "/my-shelf",
+          "/membership",
           "/login",
           "/signup",
           "/auth/",

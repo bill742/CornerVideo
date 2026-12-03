@@ -73,7 +73,7 @@ async function resolveEntries(
 }
 
 export default async function WatchlistPage() {
-  await requireUser("/watchlist");
+  await requireUser("/my-shelf");
 
   const items = await getWatchlistItems();
 

@@ -201,7 +201,7 @@ Expo changes fast. Key facts:
 > deprecated filename, not Next 16's `proxy.ts`. Next 16 pins `proxy.ts` to the
 > Node runtime, while the OpenNext Cloudflare adapter only supports edge
 > middleware, and Next 16 still honours `middleware.ts` for that case. It runs
-> only on `/`, `/watchlist`, `/profile` and `/auth/callback` (an allowlist
+> only on `/`, `/my-shelf`, `/membership` and `/auth/callback` (an allowlist
 > `matcher`, so other public pages cost no invocation). On `/` it only checks
 > whether a Supabase session cookie is present and redirects members to
 > `/movies`; it never calls Supabase there. On the others it refreshes the
@@ -223,8 +223,8 @@ apps/web/src/
 │   │   └── confirm/route.ts # email-confirmation links (token_hash)
 │   ├── login/, signup/      # auth pages
 │   ├── forgot-password/, reset-password/  # password reset (shared with mobile)
-│   ├── profile/             # user profile (protected)
-│   ├── watchlist/           # user watchlist (protected)
+│   ├── membership/          # Membership page (protected; /profile redirects)
+│   ├── my-shelf/            # My Shelf (protected; /watchlist redirects)
 │   ├── movies/              # Browse: movies aisle (page.tsx), detail at [id]/
 │   ├── tv/                  # Browse: TV aisle (page.tsx), detail at [id]/
 │   │   └── season/[season]/ # season + episode tracking
@@ -321,7 +321,7 @@ and the premium rule are duplicated in that SQL: change them together.
   handlers (async; reads/writes cookies via `next/headers`).
 - `@/lib/supabase/client` — `createClient()` for client components (browser).
 - `requireUser(nextPath)` from `@/lib/auth` redirects to `/login?next=…` unless a
-  session is present. `/watchlist` and `/profile` call it as their first
+  session is present. `/my-shelf` and `/membership` call it as their first
   statement. The server-side session refresh happens only in
   `src/middleware.ts`, on those routes and `/auth/callback`; elsewhere supabase-js
   refreshes in the browser.

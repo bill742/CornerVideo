@@ -23,7 +23,7 @@ async function getAuthenticatedUser() {
 }
 
 /**
- * Only /watchlist renders saved rows on the server. The movie and TV pages
+ * Only /my-shelf renders saved rows on the server. The movie and TV pages
  * are identical for every visitor — their shelf button reads its own state in
  * the browser — so revalidating them here bought nothing. It did cost plenty:
  * each add or remove threw away the page's shared ISR copy and re-rendered it
@@ -31,7 +31,7 @@ async function getAuthenticatedUser() {
  * response slow enough to still be streaming when the user moved on.
  */
 function revalidateWatchlist() {
-  revalidatePath("/watchlist");
+  revalidatePath("/my-shelf");
 }
 
 /**

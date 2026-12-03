@@ -26,6 +26,22 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingRoot: monorepoRoot,
+  // The old paths, from before the URLs matched the "My Shelf" and
+  // "Membership" labels. Kept for bookmarks, shared links and any Stripe
+  // Checkout or portal session started before the rename. Query strings
+  // (?checkout=, ?billing=) carry over.
+  redirects: async () => [
+    {
+      destination: "/my-shelf/:path*",
+      permanent: true,
+      source: "/watchlist/:path*",
+    },
+    {
+      destination: "/membership/:path*",
+      permanent: true,
+      source: "/profile/:path*",
+    },
+  ],
   turbopack: {
     root: monorepoRoot,
   },

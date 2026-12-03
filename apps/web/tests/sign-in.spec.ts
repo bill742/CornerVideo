@@ -95,7 +95,7 @@ test.describe("Sign in", () => {
     // thinks the session is gone. Sign-out now happens in the browser rather
     // than through a server action, which makes it worth confirming the server
     // agrees: a protected route has to bounce.
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
     await expect(page).toHaveURL(/\/login/);
 
     // Sign-out used to go through a server action, and a server-action redirect

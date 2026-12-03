@@ -8,11 +8,11 @@ import { createClient } from "@/lib/supabase/server";
 import { type BillingInterval, PREMIUM_TRIAL_DAYS } from "@/types";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://cornervideo.app";
-const PROFILE_URL = `${siteUrl}/profile`;
+const MEMBERSHIP_URL = `${siteUrl}/membership`;
 
 /*
  * Both actions are plain form actions that end in a redirect — to Stripe on
- * success, back to /profile with a ?billing= flag otherwise — so they work
+ * success, back to /membership with a ?billing= flag otherwise — so they work
  * without client JS and never surface a thrown error's message (which a
  * production build replaces with a generic notice anyway).
  *
@@ -37,11 +37,11 @@ export async function startCheckout(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=%2Fprofile");
+  if (!user) redirect("/login?next=%2Fmembership");
 
   // Already premium (on any platform): a second checkout would double-bill.
   if (await userHasPremium(supabase, user.id)) {
-    redirect("/profile");
+    redirect("/membership");
   }
 
   const interval: BillingInterval =
@@ -53,7 +53,7 @@ export async function startCheckout(formData: FormData) {
     console.warn(
       `startCheckout unavailable: ${!stripe ? "STRIPE_SECRET_KEY unset" : `no price ID for ${interval}`}`
     );
-    redirect("/profile?billing=unavailable");
+    redirect("/membership?billing=unavailable");
   }
 
   const [customer, { count: pastSubscriptions }] = await Promise.all([
@@ -70,7 +70,7 @@ export async function startCheckout(formData: FormData) {
   let url: string | null = null;
   try {
     const session = await stripe.checkout.sessions.create({
-      cancel_url: `${PROFILE_URL}?checkout=cancelled`,
+      cancel_url: `${MEMBERSHIP_URL}?checkout=cancelled`,
       // The webhook reads this to link the new customer to the member.
       client_reference_id: user.id,
       line_items: [{ price, quantity: 1 }],
@@ -80,7 +80,7 @@ export async function startCheckout(formData: FormData) {
         // The trial is for first-time subscribers only.
         ...(pastSubscriptions ? {} : { trial_period_days: PREMIUM_TRIAL_DAYS }),
       },
-      success_url: `${PROFILE_URL}?checkout=success`,
+      success_url: `${MEMBERSHIP_URL}?checkout=success`,
       ...(customer ? { customer } : { customer_email: user.email }),
     });
     url = session.url;
@@ -89,7 +89,7 @@ export async function startCheckout(formData: FormData) {
   }
 
   // redirect() throws to unwind, so it stays outside the try.
-  redirect(url ?? "/profile?billing=error");
+  redirect(url ?? "/membership?billing=error");
 }
 
 export async function openBillingPortal() {
@@ -97,7 +97,7 @@ export async function openBillingPortal() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=%2Fprofile");
+  if (!user) redirect("/login?next=%2Fmembership");
 
   const stripe = getStripe();
   const customer = await getStripeCustomerId(supabase, user.id);
@@ -105,19 +105,19 @@ export async function openBillingPortal() {
     console.warn(
       `openBillingPortal unavailable: ${!stripe ? "STRIPE_SECRET_KEY unset" : "no stripe_customers row"}`
     );
-    redirect("/profile?billing=unavailable");
+    redirect("/membership?billing=unavailable");
   }
 
   let url: string | null = null;
   try {
     const session = await stripe.billingPortal.sessions.create({
       customer,
-      return_url: PROFILE_URL,
+      return_url: MEMBERSHIP_URL,
     });
     url = session.url;
   } catch (err) {
     console.error("openBillingPortal failed:", err);
   }
 
-  redirect(url ?? "/profile?billing=error");
+  redirect(url ?? "/membership?billing=error");
 }
