@@ -11,6 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BRAND, REGIONS } from "@moviewatchlist/shared";
 
 import { AppearanceSetting } from "@/components/appearance-setting";
+import { AccountSecuritySetting } from "@/components/account-security-setting";
 import { DeleteAccountSetting } from "@/components/delete-account-setting";
 import { GuestTab } from "@/components/sign-in-prompt-panel";
 import { PremiumPlan } from "@/components/premium-plan";
@@ -164,6 +165,8 @@ export default function ProfileScreen() {
         </Text>
         <ReleaseRemindersSetting />
         {__DEV__ && <ReminderDevTools />}
+
+        <AccountSecuritySetting />
 
         <Pressable
           className="mt-10 items-center rounded-md border border-line px-4 py-3"

@@ -7,6 +7,8 @@ interface PasswordFieldProps {
   /** "password" to sign in, "new-password" to create one. */
   autoComplete: "new-password" | "password";
   onChangeText: (value: string) => void;
+  /** Also the field's accessible name. Defaults to "Password". */
+  placeholder?: string;
   value: string;
 }
 
@@ -19,6 +21,7 @@ interface PasswordFieldProps {
 function PasswordField({
   autoComplete,
   onChangeText,
+  placeholder = "Password",
   value,
 }: PasswordFieldProps) {
   const { colors } = useBrand();
@@ -32,7 +35,7 @@ function PasswordField({
         autoCorrect={false}
         className="flex-1 px-4 py-3 text-fg"
         onChangeText={onChangeText}
-        placeholder="Password"
+        placeholder={placeholder}
         placeholderTextColor={colors.muted}
         secureTextEntry={!shown}
         textContentType={
