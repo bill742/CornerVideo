@@ -33,6 +33,7 @@ const SELECT_CHEVRON =
 interface Props {
   initialHiddenMedia: MediaType | null;
   initialRegion: string;
+  initialShowSpecials: boolean;
   initialStartPage: StartPage;
   initialTheme: Theme;
 }
@@ -46,6 +47,7 @@ interface Props {
 function PreferencesForm({
   initialHiddenMedia,
   initialRegion,
+  initialShowSpecials,
   initialStartPage,
   initialTheme,
 }: Props) {
@@ -53,6 +55,7 @@ function PreferencesForm({
   const [theme, setTheme] = useState(initialTheme);
   const [hiddenMedia, setHiddenMedia] = useState(initialHiddenMedia);
   const [startPage, setStartPage] = useState(initialStartPage);
+  const [showSpecials, setShowSpecials] = useState(initialShowSpecials);
   const [status, setStatus] = useState<"error" | "idle" | "saved">("idle");
   const [pending, startTransition] = useTransition();
   // next-themes owns what the browser actually renders; the profile row only
@@ -183,6 +186,27 @@ function PreferencesForm({
         </div>
         <p className="text-muted-foreground text-xs">
           Where you land after signing in.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <input
+            checked={showSpecials}
+            className="accent-primary h-4 w-4"
+            id="show_specials"
+            name="show_specials"
+            onChange={(event) => {
+              setShowSpecials(event.target.checked);
+              setStatus("idle");
+            }}
+            type="checkbox"
+          />
+          <Label htmlFor="show_specials">Show Specials</Label>
+        </div>
+        <p className="text-muted-foreground text-xs">
+          Lists a show&apos;s Specials (extras, holiday episodes) after its
+          seasons.
         </p>
       </div>
 

@@ -2,19 +2,20 @@ import { ViewTransition } from "react";
 
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 
 import { Calendar, Star, Tv } from "lucide-react";
 
 import { DetailBackdrop } from "@/components/media/detail-backdrop";
 import { CastAndCrewInfo } from "@/components/movies/cast-and-crew-info";
 import { TrailerButton } from "@/components/movies/trailer-button";
+import { SeasonCard } from "@/components/tv/season-card";
+import { SpecialsOnly } from "@/components/tv/specials-only";
 import { Badge } from "@/components/ui/badge";
 import { AddToWatchlistButton } from "@/components/watchlist/add-button";
 
 import { getTVCastAndCrew, getTVShow, getTVTrailer } from "@/data/tv-loaders";
 import { shareMetadata } from "@/lib/share-metadata";
-import type { Genre } from "@/types";
+import { type Genre, listedSeasons } from "@/types";
 
 /** See the notes on the movie detail page — same reasoning for both exports. */
 export const revalidate = 86400;
@@ -71,7 +72,26 @@ export default async function TVShowPage({
   }
 
   const cast = credits?.cast.slice(0, 12) ?? [];
-  const seasons = show.seasons.filter((s) => s.season_number > 0);
+  // Specials (season 0) are listed last, and only for members who chose to
+  // see them (Membership → Preferences); see SpecialsOnly.
+  const seasons = listedSeasons(show.seasons, false);
+  const specials = show.seasons.find((s) => s.season_number === 0);
+  const seasonsSection =
+    seasons.length > 0 || specials ? (
+      <div className="space-y-3">
+        <h2 className="text-xl font-semibold">Seasons</h2>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+          {seasons.map((season) => (
+            <SeasonCard key={season.id} season={season} showId={show.id} />
+          ))}
+          {specials && (
+            <SpecialsOnly>
+              <SeasonCard season={specials} showId={show.id} />
+            </SpecialsOnly>
+          )}
+        </div>
+      </div>
+    ) : null;
 
   return (
     <ViewTransition default="none" enter="fade-in">
@@ -170,43 +190,13 @@ export default async function TVShowPage({
               </div>
 
               {/* Seasons grid */}
-              {seasons.length > 0 && (
-                <div className="space-y-3">
-                  <h2 className="text-xl font-semibold">Seasons</h2>
-                  <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
-                    {seasons.map((season) => (
-                      <Link
-                        key={season.id}
-                        href={`/tv/${show.id}/season/${season.season_number}`}
-                        className="group space-y-1"
-                      >
-                        <div className="bg-muted relative aspect-2/3 overflow-hidden rounded-sm">
-                          {season.poster_path ? (
-                            <Image
-                              src={`${process.env.NEXT_PUBLIC_API_IMAGE_PATH}w185${season.poster_path}`}
-                              alt={season.name}
-                              fill
-                              // Tracks the grid: 3 columns, then 4 at sm, 5 at md.
-                              sizes="(min-width: 1280px) 240px, (min-width: 768px) 20vw, (min-width: 640px) 25vw, 33vw"
-                              className="object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center">
-                              <Tv className="text-muted-foreground h-6 w-6" />
-                            </div>
-                          )}
-                        </div>
-                        <p className="truncate text-xs font-medium group-hover:underline">
-                          {season.name}
-                        </p>
-                        <p className="text-muted-foreground text-xs">
-                          {season.episode_count} ep.
-                        </p>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {seasonsSection &&
+                (seasons.length > 0 ? (
+                  seasonsSection
+                ) : (
+                  // Only Specials: the whole section is the member's choice.
+                  <SpecialsOnly>{seasonsSection}</SpecialsOnly>
+                ))}
             </div>
           </div>
 

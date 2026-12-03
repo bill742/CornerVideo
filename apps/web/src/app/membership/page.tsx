@@ -59,6 +59,7 @@ export default async function ProfilePage({ searchParams }: Props) {
         <PreferencesForm
           initialHiddenMedia={preferences.hidden_media}
           initialRegion={profile?.region ?? DEFAULT_REGION}
+          initialShowSpecials={preferences.show_specials}
           initialStartPage={preferences.start_page}
           initialTheme={profile?.theme ?? "system"}
         />

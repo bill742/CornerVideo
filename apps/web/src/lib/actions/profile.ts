@@ -20,6 +20,7 @@ export async function updateProfile(formData: FormData) {
   // (the database refuses that combination).
   const preferences = browsePreferencesFrom({
     hidden_media: formData.get("hidden_media") || null,
+    show_specials: formData.get("show_specials") === "on",
     start_page: formData.get("start_page"),
   });
 
@@ -28,6 +29,7 @@ export async function updateProfile(formData: FormData) {
     .update({
       hidden_media: preferences.hidden_media,
       region,
+      show_specials: preferences.show_specials,
       start_page: preferences.start_page,
       theme,
       updated_at: new Date().toISOString(),

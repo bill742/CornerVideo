@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import {
   HIDDEN_MEDIA_COOKIE,
   PREFERENCE_COOKIE_MAX_AGE,
+  SHOW_SPECIALS_COOKIE,
   START_PAGE_COOKIE,
 } from "@/lib/browse-preferences-cookies";
 import { createClient } from "@/lib/supabase/client";
@@ -22,6 +23,7 @@ function writeCookies(preferences: BrowsePreferences | null) {
   const before = document.cookie;
   setCookie(START_PAGE_COOKIE, preferences?.start_page ?? null);
   setCookie(HIDDEN_MEDIA_COOKIE, preferences?.hidden_media ?? null);
+  setCookie(SHOW_SPECIALS_COOKIE, preferences?.show_specials ? "1" : null);
   if (document.cookie !== before) {
     window.dispatchEvent(new Event(BROWSE_PREFERENCES_EVENT));
   }

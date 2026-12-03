@@ -2,7 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-import { HIDDEN_MEDIA_COOKIE } from "@/lib/browse-preferences-cookies";
+import {
+  HIDDEN_MEDIA_COOKIE,
+  SHOW_SPECIALS_COOKIE,
+} from "@/lib/browse-preferences-cookies";
 import { type MediaType, isMediaType } from "@/types";
 
 /** Fired after the preference cookies change in this tab. */
@@ -13,12 +16,20 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener(BROWSE_PREFERENCES_EVENT, onChange);
 }
 
-function readHiddenMedia(): MediaType | null {
-  const match = document.cookie
+function readCookie(name: string): string | undefined {
+  return document.cookie
     .split("; ")
-    .find((part) => part.startsWith(`${HIDDEN_MEDIA_COOKIE}=`));
-  const value = match?.slice(HIDDEN_MEDIA_COOKIE.length + 1);
+    .find((part) => part.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+}
+
+function readHiddenMedia(): MediaType | null {
+  const value = readCookie(HIDDEN_MEDIA_COOKIE);
   return isMediaType(value) ? value : null;
+}
+
+function readShowSpecials(): boolean {
+  return readCookie(SHOW_SPECIALS_COOKIE) === "1";
 }
 
 /**
@@ -31,4 +42,12 @@ function useHiddenMedia(): MediaType | null {
   return useSyncExternalStore(subscribe, readHiddenMedia, () => null);
 }
 
-export { useHiddenMedia };
+/**
+ * Whether the member lists Specials (season 0; Membership → Preferences).
+ * False during server rendering and hydration, like useHiddenMedia.
+ */
+function useShowSpecials(): boolean {
+  return useSyncExternalStore(subscribe, readShowSpecials, () => false);
+}
+
+export { useHiddenMedia, useShowSpecials };

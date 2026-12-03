@@ -76,3 +76,20 @@ export function browsePreferencesFrom(
     ),
   };
 }
+
+/**
+ * A show's seasons for listing: Specials (season 0) only when the member has
+ * chosen to see them, and then after the numbered seasons, where TMDB puts
+ * them first.
+ */
+export function listedSeasons<T extends { season_number: number }>(
+  seasons: T[],
+  showSpecials: boolean,
+): T[] {
+  const numbered = seasons.filter((season) => season.season_number > 0);
+  if (!showSpecials) return numbered;
+  return [
+    ...numbered,
+    ...seasons.filter((season) => season.season_number === 0),
+  ];
+}
