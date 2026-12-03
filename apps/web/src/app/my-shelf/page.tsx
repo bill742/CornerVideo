@@ -12,6 +12,9 @@ import { getShelfMovie } from "@/data/loaders";
 import { getShelfTVShow } from "@/data/tv-loaders";
 import { getWatchlistItems } from "@/lib/actions/watchlist";
 import { requireUser } from "@/lib/auth";
+import { readBrowsePreferences } from "@/lib/browse-preferences";
+import { browsePath } from "@/lib/browse-preferences-cookies";
+import { createClient } from "@/lib/supabase/server";
 import type { WatchlistItem } from "@/types";
 
 export const metadata: Metadata = {
@@ -73,9 +76,17 @@ async function resolveEntries(
 }
 
 export default async function WatchlistPage() {
-  await requireUser("/my-shelf");
+  const user = await requireUser("/my-shelf");
 
-  const items = await getWatchlistItems();
+  const [allItems, { hidden_media: hidden }] = await Promise.all([
+    getWatchlistItems(),
+    createClient().then((supabase) => readBrowsePreferences(supabase, user.id)),
+  ]);
+  // A hidden kind (Membership → Preferences) isn't shown, so it isn't looked
+  // up on TMDB either. The rows stay on the shelf.
+  const items = hidden
+    ? allItems.filter((item) => item.media_type !== hidden)
+    : allItems;
 
   if (items.length === 0) {
     return (
@@ -90,7 +101,7 @@ export default async function WatchlistPage() {
         </p>
         <Link
           className="text-primary font-semibold underline underline-offset-4"
-          href="/"
+          href={browsePath(hidden)}
         >
           Browse the aisles
         </Link>
@@ -105,7 +116,7 @@ export default async function WatchlistPage() {
       <h1 className="font-display mb-6 text-4xl font-semibold tracking-wide">
         My Shelf
       </h1>
-      <WatchlistView entries={entries} />
+      <WatchlistView entries={entries} hidden={hidden} />
     </div>
   );
 }

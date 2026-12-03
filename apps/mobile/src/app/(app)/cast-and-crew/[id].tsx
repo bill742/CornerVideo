@@ -15,6 +15,7 @@ import {
 } from "@moviewatchlist/shared";
 
 import { MediaTabs } from "@/components/media-tabs";
+import { otherMedia, useBrowsePreferences } from "@/lib/browse-preferences";
 import { PosterCard } from "@/components/poster-card";
 import { tmdb } from "@/lib/tmdb";
 import { VhsLoader } from "@/components/vhs-loader";
@@ -101,7 +102,10 @@ export default function PersonScreen() {
   const [person, setPerson] = useState<Person | null>(null);
   const [movies, setMovies] = useState<Filmography>(EMPTY_FILMOGRAPHY);
   const [tv, setTV] = useState<Filmography>(EMPTY_FILMOGRAPHY);
-  const [activeTab, setActiveTab] = useState<MediaType>("movie");
+  const [chosenTab, setActiveTab] = useState<MediaType>("movie");
+  // A kind hidden in Membership → Preferences is left out, with no switch.
+  const hidden = useBrowsePreferences().preferences.hidden_media;
+  const activeTab = hidden ? otherMedia(hidden) : chosenTab;
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -149,8 +153,10 @@ export default function PersonScreen() {
 
   const photo = tmdb.imageUrl(person.profile_path, "w342");
   // With credits of only one kind there is nothing to switch between.
-  const showTabs = filmographySize(movies) > 0 && filmographySize(tv) > 0;
+  const showTabs =
+    !hidden && filmographySize(movies) > 0 && filmographySize(tv) > 0;
   const { acting, crew } = activeTab === "movie" ? movies : tv;
+  const nothingShown = hidden !== null && acting.length + crew.length === 0;
 
   return (
     <View className="flex-1 bg-bg">
@@ -214,6 +220,14 @@ export default function PersonScreen() {
         {crew.map(([department, items]) => (
           <FilmographyRow heading={department} items={items} key={department} />
         ))}
+
+        {nothingShown ? (
+          <Text className="mt-8 px-4 text-muted">
+            {hidden === "movie"
+              ? "No TV credits. Movies are hidden in your preferences."
+              : "No movie credits. TV is hidden in your preferences."}
+          </Text>
+        ) : null}
       </ScrollView>
     </View>
   );

@@ -2,6 +2,12 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { createServerClient } from "@supabase/ssr";
 
+import {
+  START_PAGE_COOKIE,
+  startPagePath,
+} from "@/lib/browse-preferences-cookies";
+import { DEFAULT_START_PAGE, isStartPage } from "@/types";
+
 /**
  * `middleware.ts`, deliberately, not Next 16's `proxy.ts`.
  *
@@ -65,15 +71,19 @@ function hasSessionCookie(request: NextRequest): boolean {
 
 export async function middleware(request: NextRequest) {
   // The landing page is for people who don't know the app yet. Members go
-  // straight to Browse. This is a routing hint, not an auth check, so it
-  // skips getUser() — no Supabase round trip, almost no CPU on the Workers
-  // free plan. A stale cookie just lands someone on /movies signed out,
-  // which is a fine place to be.
+  // straight to their start page (Membership → Preferences), read from a
+  // cookie copy of the profile column. This is a routing hint, not an auth
+  // check, so it skips getUser() — no Supabase round trip, almost no CPU on
+  // the Workers free plan. A stale cookie just lands someone on a browse page
+  // signed out, or on /my-shelf, which sends them to sign in.
   if (request.nextUrl.pathname === "/") {
     if (!hasSessionCookie(request)) return NextResponse.next();
-    const browse = request.nextUrl.clone();
-    browse.pathname = "/movies";
-    return NextResponse.redirect(browse);
+    const saved = request.cookies.get(START_PAGE_COOKIE)?.value;
+    const start = request.nextUrl.clone();
+    start.pathname = startPagePath(
+      isStartPage(saved) ? saved : DEFAULT_START_PAGE
+    );
+    return NextResponse.redirect(start);
   }
 
   let response = NextResponse.next({ request });

@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 
 import { readAttribution } from "@/lib/attribution";
+import { syncPreferenceCookies } from "@/lib/browse-preferences";
+import { startPagePath } from "@/lib/browse-preferences-cookies";
 import { safeNextPath } from "@/lib/safe-next-path";
 import { createClient } from "@/lib/supabase/server";
 import { isHeardFrom } from "@/types";
@@ -12,15 +14,22 @@ export async function login(formData: FormData) {
 
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
-  const next = safeNextPath(formData.get("next") as string | null);
+  // Empty when sign-in wasn't started from a page that wants the member
+  // back; they go to their start page instead.
+  const requested = formData.get("next") as string | null;
+  const next = requested ? safeNextPath(requested) : null;
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
   if (error) {
-    redirect(
-      `/login?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`
-    );
+    const nextQuery = next ? `&next=${encodeURIComponent(next)}` : "";
+    redirect(`/login?error=${encodeURIComponent(error.message)}${nextQuery}`);
   }
+
+  const preferences = await syncPreferenceCookies(supabase, data.user.id);
 
   // No `revalidatePath("/", "layout")` here. It existed so the header would
   // pick up the new session back when the layout read it and passed down an
@@ -28,7 +37,7 @@ export async function login(formData: FormData) {
   // it looked — "layout" covers every route beneath the root layout, so each
   // sign-in asked to invalidate the whole ISR cache. That is inert while no tag
   // cache is configured on Cloudflare, which is what would make it easy to miss.
-  redirect(next);
+  redirect(next ?? startPagePath(preferences.start_page));
 }
 
 export async function signup(formData: FormData) {

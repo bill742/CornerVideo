@@ -17,6 +17,7 @@ import {
 } from "@moviewatchlist/shared";
 
 import { useAuth } from "@/lib/auth-context";
+import { otherMedia, useBrowsePreferences } from "@/lib/browse-preferences";
 import { tmdb } from "@/lib/tmdb";
 import { getWatchlist } from "@/lib/watchlist";
 import { useBrand } from "@/lib/theme";
@@ -81,7 +82,11 @@ export default function WatchlistScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mediaTab, setMediaTab] = useState<MediaType>("movie");
+  const [chosenTab, setMediaTab] = useState<MediaType>("movie");
+  // With a kind hidden (Membership → Preferences) only the other shows, and
+  // there are no tabs. The hidden rows stay on the shelf.
+  const hidden = useBrowsePreferences().preferences.hidden_media;
+  const mediaTab = hidden ? otherMedia(hidden) : chosenTab;
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const load = useCallback(async () => {
@@ -128,7 +133,9 @@ export default function WatchlistScreen() {
     <SafeAreaView className="flex-1 bg-bg" edges={["top"]}>
       <Text className="px-4 py-3 font-display text-3xl text-fg">My Shelf</Text>
 
-      <View className="mx-4 mb-3 flex-row rounded-md bg-surface p-1">
+      <View
+        className={`mx-4 mb-3 flex-row rounded-md bg-surface p-1 ${hidden ? "hidden" : ""}`}
+      >
         {MEDIA_TABS.map((tab) => {
           const active = tab.value === mediaTab;
           return (
@@ -193,7 +200,8 @@ export default function WatchlistScreen() {
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
             <View className="items-center px-6 py-20">
-              {error ? null : items.length === 0 ? (
+              {error ? null : items.filter((item) => item.mediaType !== hidden)
+                  .length === 0 ? (
                 <>
                   <Text className="mb-2 text-lg font-semibold text-fg">
                     Your shelf is empty

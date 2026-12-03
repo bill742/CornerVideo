@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function MoviesPage() {
   return (
     <div className="space-y-12 py-8">
-      <BrowseHeader active="movies" />
+      <BrowseHeader active="movie" />
       <RegionProvider>
         <MovieFetcher />
       </RegionProvider>

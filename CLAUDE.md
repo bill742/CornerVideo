@@ -204,9 +204,10 @@ Expo changes fast. Key facts:
 > only on `/`, `/my-shelf`, `/membership` and `/auth/callback` (an allowlist
 > `matcher`, so other public pages cost no invocation). On `/` it only checks
 > whether a Supabase session cookie is present and redirects members to
-> `/movies`; it never calls Supabase there. On the others it refreshes the
-> Supabase session and redirects signed-out visitors to `/login`. Sign-in
-> lands on `/movies` by default (`safeNextPath`). The pages still call
+> their start page (the `cv_start` cookie; see "Browse preferences"); it never
+> calls Supabase there. On the others it refreshes the Supabase session and
+> redirects signed-out visitors to `/login`. Sign-in without a `next` lands
+> on the member's start page. The pages still call
 > `requireUser()` from `src/lib/auth.ts` themselves: a new protected route must
 > call it and be added to the matcher.
 
@@ -216,7 +217,7 @@ Expo changes fast. Key facts:
 apps/web/src/
 ├── app/                     # App Router routes
 │   ├── layout.tsx           # Root layout: ThemeProvider + RegionProvider + Header/Footer
-│   ├── page.tsx             # Landing page (signed-in members are redirected to /movies)
+│   ├── page.tsx             # Landing page (signed-in members go to their start page)
 │   ├── auth/
 │   │   ├── actions.ts       # login / signup / signout server actions
 │   │   ├── callback/route.ts# OAuth callback (PKCE code exchange)
@@ -355,6 +356,19 @@ Google/Apple sign-ups get the tags in `/auth/callback`. Refused adds go to
 them; its exception rolls back). `heard_from` values live in
 `HEARD_FROM_OPTIONS` and the migration's CHECK; change both together. The
 Monday numbers are `supabase/queries/weekly-metrics.sql`.
+
+**Browse preferences** (migration 006): `start_page`, `hidden_media` and
+`show_specials` on `profiles`, shared by both apps and typed in
+`packages/shared/src/browse-preferences.ts` (values duplicated in the
+migration's CHECKs). Web pages are mostly static, so the start page and
+hidden kind are copied into the `cv_start` / `cv_hide` cookies
+(`src/lib/browse-preferences-cookies.ts`): written on sign-in and on save,
+refreshed or cleared by `BrowsePreferencesSync` (root layout), and read in the
+browser with `useHiddenMedia()`. A hidden kind drops out of the aisle switch,
+the header's Browse link, search, My Shelf and cast pages. Mobile keeps them
+in `BrowsePreferencesProvider` (`src/lib/browse-preferences.tsx`, cached in
+AsyncStorage like the theme). Anything new that lists both kinds should
+respect the hidden one.
 
 **Password reset** goes through the web app for both apps: `requestPasswordReset`
 and `resetPassword` in `src/app/auth/actions.ts`, pages `/forgot-password` and

@@ -8,6 +8,7 @@ import { VhsLoader } from "@/components/brand/vhs-loader";
 import { MediaList, ShelfHeading } from "@/components/media/media-list";
 
 import { getSearchResults } from "@/data/client-loaders";
+import { useHiddenMedia } from "@/lib/use-hidden-media";
 import type { MediaCardItem, MultiSearchItem } from "@/types";
 
 /** /search/multi carries title/release_date for film and name/first_air_date for TV. */
@@ -32,7 +33,13 @@ function ClientSearch() {
     items: MediaCardItem[];
     term: string | null;
   } | null>(null);
-  const searchResults = loaded?.term === term ? loaded.items : null;
+  const hidden = useHiddenMedia();
+  const searchResults =
+    loaded?.term === term
+      ? hidden
+        ? loaded.items.filter((item) => item.media_type !== hidden)
+        : loaded.items
+      : null;
 
   useEffect(() => {
     let ignore = false;
