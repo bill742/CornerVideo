@@ -40,8 +40,8 @@ setup("authenticate", async ({ page }) => {
 
   // Protected routes redirect when unauthenticated; reaching this one proves
   // the session cookie works, not merely that the form submitted.
-  await page.goto("/watchlist");
-  await expect(page).toHaveURL(/\/watchlist$/);
+  await page.goto("/my-shelf");
+  await expect(page).toHaveURL(/\/my-shelf$/);
 
   await page.context().storageState({ path: AUTH_STATE });
 });

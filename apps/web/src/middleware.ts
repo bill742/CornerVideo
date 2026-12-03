@@ -18,7 +18,7 @@ import { createServerClient } from "@supabase/ssr";
  *
  * Revisit when Next ships edge-runtime support for `proxy`.
  */
-const PROTECTED_PATHS = ["/watchlist", "/profile"];
+const PROTECTED_PATHS = ["/my-shelf", "/membership"];
 
 /**
  * How long we will wait on Supabase before treating the request as signed out.
@@ -143,5 +143,5 @@ export const config = {
   //
   // "/" only checks for a session cookie and never calls Supabase; see the
   // top of middleware().
-  matcher: ["/", "/watchlist/:path*", "/profile/:path*", "/auth/callback"],
+  matcher: ["/", "/my-shelf/:path*", "/membership/:path*", "/auth/callback"],
 };

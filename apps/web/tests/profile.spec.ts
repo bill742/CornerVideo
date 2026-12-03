@@ -23,7 +23,7 @@ test.describe("Profile", () => {
       "mutates the single shared profile row"
     );
 
-    await page.goto("/profile");
+    await page.goto("/membership");
 
     const region = page.locator("#region");
     await expect(region).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("Profile", () => {
       "mutates the single shared profile row"
     );
 
-    await page.goto("/profile");
+    await page.goto("/membership");
     const html = page.locator("html");
 
     // Theme moved here from a header toggle. The select wrote to the profile
@@ -67,7 +67,7 @@ test.describe("Profile", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
 
-    await page.goto("/profile");
+    await page.goto("/membership");
     await page.locator("#theme").selectOption("system");
     await page.getByRole("button", { name: "Save preferences" }).click();
     await expect(page.getByText("Preferences saved")).toBeVisible();
@@ -76,7 +76,7 @@ test.describe("Profile", () => {
   test("Should not have any automatically detectable accessibility issues", async ({
     page,
   }) => {
-    await page.goto("/profile");
+    await page.goto("/membership");
     await expect(page.locator("#region")).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
@@ -89,7 +89,7 @@ test.describe("Profile", () => {
   test("Shows the Premium section only when billing is configured", async ({
     page,
   }) => {
-    await page.goto("/profile");
+    await page.goto("/membership");
     await expect(page.locator("#region")).toBeVisible();
     // "Go Premium" for a free account, "Premium" for a subscriber.
     const heading = page.getByRole("heading", { level: 2, name: /Premium$/ });
@@ -110,19 +110,19 @@ test.describe("Profile", () => {
     // region (role="status"), so only statuses with text count.
     const notice = page.getByRole("status").filter({ hasText: /\S/ });
 
-    await page.goto("/profile?checkout=cancelled");
+    await page.goto("/membership?checkout=cancelled");
     await expect(notice).toHaveText(
       "Checkout was cancelled. You haven't been charged."
     );
 
     // Shown once: the flag leaves the address so a reload doesn't repeat it.
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(/\/membership$/);
     await page.reload();
     await expect(notice).toHaveCount(0);
   });
 
   test("Ignores unknown billing flags", async ({ page }) => {
-    await page.goto("/profile?billing=<script>");
+    await page.goto("/membership?billing=<script>");
     await expect(page.locator("#region")).toBeVisible();
     // Production builds always include Next's empty route announcer, which
     // has role="alert", so only alerts with text count.

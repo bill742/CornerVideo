@@ -58,7 +58,7 @@ A free TMDB read access token comes from [themoviedb.org/settings/api](https://w
 
 > Use `.env` rather than `.env.local`. Next.js reads either, but `playwright.config.ts` loads `.env` specifically — put values only in `.env.local` and the metadata tests will compare against `undefined`.
 
-Supabase credentials are required: `src/middleware.ts` refreshes the session on `/watchlist`, `/profile` and `/auth/callback` and fails without them, and the header and sign-in pages use them too.
+Supabase credentials are required: `src/middleware.ts` refreshes the session on `/my-shelf`, `/membership` and `/auth/callback` and fails without them, and the header and sign-in pages use them too.
 
 ### Billing (Stripe)
 
@@ -155,8 +155,8 @@ src/
 │   ├── api/                  # Route handlers — TMDB reads for client components
 │   ├── auth/                 # Auth actions and OAuth/email-confirm callback
 │   ├── login/, signup/       # Auth pages
-│   ├── profile/              # User profile (protected)
-│   ├── watchlist/            # User watchlist (protected)
+│   ├── membership/           # Membership: billing, preferences (protected)
+│   ├── my-shelf/             # My Shelf (protected)
 │   ├── search/               # Search results page
 │   ├── movies/[id]/          # Movie detail page
 │   ├── tv/[id]/              # TV detail page

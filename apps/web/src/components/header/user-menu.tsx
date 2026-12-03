@@ -93,11 +93,11 @@ function UserMenu({ onNavigate }: UserMenuProps = {}) {
       <Button
         asChild
         className="justify-start"
-        variant={pathname.startsWith("/watchlist") ? "secondary" : "ghost"}
+        variant={pathname.startsWith("/my-shelf") ? "secondary" : "ghost"}
       >
         <Link
-          aria-current={pathname.startsWith("/watchlist") ? "page" : undefined}
-          href="/watchlist"
+          aria-current={pathname.startsWith("/my-shelf") ? "page" : undefined}
+          href="/my-shelf"
           onClick={onNavigate}
         >
           <BookMarked className="h-4 w-4" />
@@ -116,7 +116,7 @@ function UserMenu({ onNavigate }: UserMenuProps = {}) {
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href="/profile">
+            <Link href="/membership">
               <IdCard className="mr-2 h-4 w-4" />
               Membership
             </Link>

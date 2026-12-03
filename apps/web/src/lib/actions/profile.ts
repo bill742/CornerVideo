@@ -22,7 +22,7 @@ export async function updateProfile(formData: FormData) {
     .eq("id", user.id);
 
   if (error) throw new Error(error.message);
-  revalidatePath("/profile");
+  revalidatePath("/membership");
 }
 
 export async function getProfile() {

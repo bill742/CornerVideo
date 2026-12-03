@@ -116,7 +116,7 @@ test.describe("Watchlist", () => {
   }, testInfo) => {
     const { moviePath, tvPath } = fixturesFor(testInfo.project.name);
 
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
 
     // Movies is the default tab, matching the mobile app.
     await expect(rowFor(page, moviePath)).toBeVisible();
@@ -131,7 +131,7 @@ test.describe("Watchlist", () => {
   test("Status filter narrows the list", async ({ page }, testInfo) => {
     const { moviePath } = fixturesFor(testInfo.project.name);
 
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
     await expect(rowFor(page, moviePath)).toBeVisible();
 
     // Newly added rows default to "want to watch", so this must hide it.
@@ -143,7 +143,7 @@ test.describe("Watchlist", () => {
   });
 
   test("Item count matches the rows shown", async ({ page }) => {
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
 
     // Scoped to main: the footer's nav is a list too.
     const rows = await page.getByRole("main").getByRole("listitem").count();
@@ -153,7 +153,7 @@ test.describe("Watchlist", () => {
   test("Removing an item takes it off the list", async ({ page }, testInfo) => {
     const { tvPath } = fixturesFor(testInfo.project.name);
 
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
     await page.getByRole("button", { exact: true, name: "TV Shows" }).click();
 
     const row = rowFor(page, tvPath);
@@ -165,7 +165,7 @@ test.describe("Watchlist", () => {
   test("Watch status survives a reload", async ({ page }, testInfo) => {
     const { moviePath } = fixturesFor(testInfo.project.name);
 
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
 
     // Retried because the select is server rendered, so a change landing before
     // React attaches is dropped. The assertion runs after a reload so it
@@ -216,7 +216,7 @@ test.describe("Watchlist", () => {
     await setWatchlisted(page, tvPath, false);
     await setWatchlisted(page, tvPath, true, "Watching");
 
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
     await page.getByRole("button", { exact: true, name: "TV Shows" }).click();
     await expect(rowFor(page, tvPath).getByRole("combobox")).toHaveValue(
       "watching"
@@ -244,7 +244,7 @@ test.describe("Watchlist", () => {
   test("Should not have any automatically detectable accessibility issues", async ({
     page,
   }) => {
-    await page.goto("/watchlist");
+    await page.goto("/my-shelf");
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);

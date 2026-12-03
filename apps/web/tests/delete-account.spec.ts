@@ -36,7 +36,7 @@ async function confirmDeletion(page: Page) {
 
 test.describe("Delete account", () => {
   test("stays disabled until DELETE is typed", async ({ page }) => {
-    await page.goto("/profile");
+    await page.goto("/membership");
 
     const button = page.getByRole("button", { name: "Delete account" });
     await expect(button).toBeDisabled();
@@ -58,7 +58,7 @@ test.describe("Delete account", () => {
     });
     await page.route(LOGOUT_URL, (route) => route.fulfill({ status: 204 }));
 
-    await page.goto("/profile");
+    await page.goto("/membership");
     await (await confirmDeletion(page)).click();
 
     await expect(page).toHaveURL(/\/$/);
@@ -77,13 +77,13 @@ test.describe("Delete account", () => {
       route.fulfill({ body: "Could not close billing", status: 502 })
     );
 
-    await page.goto("/profile");
+    await page.goto("/membership");
     await (await confirmDeletion(page)).click();
 
     await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveText(
       `We couldn't delete your account. Try again, or email ${BRAND.contactEmail} and we'll do it for you.`
     );
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(/\/membership$/);
     await expect(
       page.getByRole("button", { name: "Delete account" })
     ).toBeEnabled();
@@ -92,7 +92,7 @@ test.describe("Delete account", () => {
   test("has no detectable accessibility issues", async ({ page }) => {
     const section = "section[aria-labelledby='delete-account-heading']";
 
-    await page.goto("/profile");
+    await page.goto("/membership");
     await confirmDeletion(page);
     const light = await new AxeBuilder({ page }).include(section).analyze();
     expect(light.violations).toEqual([]);

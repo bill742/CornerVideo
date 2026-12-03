@@ -10,7 +10,7 @@ test.describe("Header", () => {
     await expect(shelfLink).toBeVisible();
 
     await shelfLink.click();
-    await expect(page).toHaveURL(/\/watchlist$/);
+    await expect(page).toHaveURL(/\/my-shelf$/);
     await expect(shelfLink).toHaveAttribute("aria-current", "page");
   });
 

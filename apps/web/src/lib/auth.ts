@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
  * route it protects.
  *
  * The tradeoff worth knowing: there is no longer a single choke point, so a new
- * protected route must call this itself. Anything under /watchlist or /profile
+ * protected route must call this itself. Anything under /my-shelf or /membership
  * inherits nothing automatically.
  */
 export async function requireUser(nextPath: string) {
