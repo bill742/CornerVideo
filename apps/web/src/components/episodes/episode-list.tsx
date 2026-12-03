@@ -1,10 +1,17 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 
 import Image from "next/image";
 
-import { CheckCircle2, Circle, Clock, ListChecks } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  Clock,
+  ListChecks,
+  Star,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +20,7 @@ import {
   markSeasonWatched,
   unmarkEpisodeWatched,
 } from "@/lib/actions/episodes";
-import { parseDate } from "@/lib/utils";
+import { cn, parseDate } from "@/lib/utils";
 import type { TVEpisode } from "@/types";
 
 interface EpisodeListProps {
@@ -48,6 +55,23 @@ function EpisodeList({
   );
   const [, startTransition] = useTransition();
   const [markingAll, startMarkAll] = useTransition();
+  // Episodes whose details are open. Everything shown comes from the season
+  // response already loaded, so opening one costs no TMDB call.
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  // Episodes opened at least once. Their large still stays mounted after
+  // closing, so it slides away with the panel instead of vanishing first, and
+  // stills for episodes never opened are never downloaded.
+  const [opened, setOpened] = useState<Set<number>>(new Set());
+
+  const toggleDetails = (episodeNumber: number) => {
+    setOpened((prev) => new Set(prev).add(episodeNumber));
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(episodeNumber)) next.delete(episodeNumber);
+      else next.add(episodeNumber);
+      return next;
+    });
+  };
 
   const allWatched =
     episodes.length > 0 &&
@@ -90,6 +114,8 @@ function EpisodeList({
       <div className="divide-border divide-y">
         {episodes.map((episode) => {
           const watched = optimisticWatched.has(episode.episode_number);
+          const open = expanded.has(episode.episode_number);
+          const detailsId = `episode-${episode.id}-details`;
           return (
             <div
               key={episode.id}
@@ -117,10 +143,27 @@ function EpisodeList({
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-muted-foreground text-sm">
-                      E{episode.episode_number}
-                    </span>{" "}
-                    <span className="font-medium">{episode.name}</span>
+                    <button
+                      aria-controls={detailsId}
+                      aria-expanded={open}
+                      className="group hover:text-primary inline-flex items-start gap-1 text-left transition-colors"
+                      onClick={() => toggleDetails(episode.episode_number)}
+                      type="button"
+                    >
+                      <span>
+                        <span className="text-muted-foreground text-sm">
+                          E{episode.episode_number}
+                        </span>{" "}
+                        <span className="font-medium">{episode.name}</span>
+                      </span>
+                      <ChevronDown
+                        aria-hidden
+                        className={cn(
+                          "text-muted-foreground mt-1 h-4 w-4 shrink-0 transition-transform",
+                          open && "rotate-180"
+                        )}
+                      />
+                    </button>
                     {watched && (
                       // The tape's been returned. Decorative: the button
                       // beside it already announces the watched state.
@@ -167,11 +210,64 @@ function EpisodeList({
                   )}
                 </div>
 
+                {/* The two-line preview and the details panel slide in
+                  opposite directions, animating each one's grid row between
+                  0fr and 1fr (an animatable stand-in for height: auto).
+                  Whichever is closed is also invisible, which hides it from
+                  screen readers and the tab order once the slide ends. */}
                 {episode.overview && (
-                  <p className="text-muted-foreground line-clamp-2 text-sm">
-                    {episode.overview}
-                  </p>
+                  <div
+                    aria-hidden={open}
+                    className={cn(
+                      "grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none",
+                      open
+                        ? "invisible grid-rows-[0fr] opacity-0"
+                        : "visible grid-rows-[1fr] opacity-100"
+                    )}
+                  >
+                    <p className="text-muted-foreground line-clamp-2 min-h-0 overflow-hidden text-sm">
+                      {episode.overview}
+                    </p>
+                  </div>
                 )}
+
+                <div
+                  className={cn(
+                    "grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none",
+                    open
+                      ? "visible grid-rows-[1fr] opacity-100"
+                      : "invisible grid-rows-[0fr] opacity-0"
+                  )}
+                  id={detailsId}
+                  inert={!open}
+                >
+                  <div className="min-h-0 overflow-hidden">
+                    <div className="space-y-3 pt-2">
+                      {opened.has(episode.episode_number) &&
+                        episode.still_path && (
+                          <div className="bg-muted relative aspect-video w-full max-w-xl overflow-hidden rounded-md">
+                            <Image
+                              alt=""
+                              className="object-cover"
+                              fill
+                              sizes="(max-width: 640px) 100vw, 576px"
+                              src={`${process.env.NEXT_PUBLIC_API_IMAGE_PATH}w780${episode.still_path}`}
+                            />
+                          </div>
+                        )}
+                      <p className="text-muted-foreground text-sm">
+                        {episode.overview || "No synopsis yet."}
+                      </p>
+                      {episode.vote_average > 0 && (
+                        <p className="text-muted-foreground flex items-center gap-1 text-xs">
+                          <Star aria-hidden className="h-3 w-3" />
+                          {episode.vote_average.toFixed(1)}
+                          <span className="sr-only"> out of 10</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           );
