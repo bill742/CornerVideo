@@ -28,12 +28,32 @@ interface AuthContextValue {
   requestPasswordReset: (email: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
+  /** Signs out on this device only. */
   signOut: () => Promise<void>;
+  /**
+   * Ends every session on the account, this device's included. Other devices
+   * keep their access token until it expires (about an hour).
+   */
+  signOutEverywhere: () => Promise<void>;
+  /**
+   * Changes the password after checking the current one, then signs out the
+   * account's other sessions. Throws WrongPasswordError for a bad current
+   * password, or Supabase's error (e.g. a too-weak new password).
+   */
+  changePassword: (current: string, next: string) => Promise<void>;
   /**
    * Permanently deletes the member's account through the delete-account Edge
    * Function, then signs out on this device. Throws if the server refuses.
    */
   deleteAccount: () => Promise<void>;
+}
+
+/** The current password given to changePassword was wrong. */
+class WrongPasswordError extends Error {
+  constructor() {
+    super("Your current password is incorrect.");
+    this.name = "WrongPasswordError";
+  }
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -105,10 +125,45 @@ function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  // Local, as on web: signing out one phone shouldn't sign out the rest.
   async function signOut() {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) throw error;
     await clearDeviceState();
+  }
+
+  async function signOutEverywhere() {
+    const { error } = await supabase.auth.signOut({ scope: "global" });
+    if (error) throw error;
+    await clearDeviceState();
+  }
+
+  async function changePassword(current: string, next: string) {
+    const email = session?.user.email;
+    if (!email) throw new WrongPasswordError();
+
+    // Signing in with the current password proves it, so a borrowed unlocked
+    // phone can't lock the member out. It also gives this device a fresh
+    // session, which survives the sign-out of the others below.
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password: current,
+    });
+    if (signInError) {
+      if (signInError.status === 429) throw signInError;
+      throw new WrongPasswordError();
+    }
+
+    const { error } = await supabase.auth.updateUser({ password: next });
+    if (error) throw error;
+
+    // Best-effort: the password has already changed.
+    const { error: othersError } = await supabase.auth.signOut({
+      scope: "others",
+    });
+    if (othersError) {
+      console.warn("Could not end other sessions:", othersError.message);
+    }
   }
 
   async function deleteAccount() {
@@ -126,12 +181,14 @@ function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
+        changePassword,
         deleteAccount,
         initializing,
         requestPasswordReset,
         session,
         signIn,
         signOut,
+        signOutEverywhere,
         signUp,
       }}
     >
@@ -147,4 +204,4 @@ function useAuth() {
   return ctx;
 }
 
-export { AuthProvider, useAuth };
+export { AuthProvider, WrongPasswordError, useAuth };

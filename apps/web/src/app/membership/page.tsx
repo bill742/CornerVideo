@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { AccountSecurity } from "@/components/membership/account-security";
 import { DeleteAccount } from "@/components/membership/delete-account";
 import { MembershipCard } from "@/components/membership/membership-card";
 import {
@@ -59,6 +60,12 @@ export default async function ProfilePage({ searchParams }: Props) {
           initialTheme={profile?.theme ?? "system"}
         />
       </div>
+      <AccountSecurity
+        hasPassword={
+          user.identities?.some((identity) => identity.provider === "email") ??
+          false
+        }
+      />
       <DeleteAccount storePlatform={membership.storePlatform} />
     </div>
   );
