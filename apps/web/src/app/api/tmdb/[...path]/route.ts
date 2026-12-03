@@ -19,7 +19,7 @@ const ALLOWED_PATHS = [
   /^movie\/\d+\/credits$/,
   /^movie\/\d+\/videos$/,
   /^movie\/(now_playing|upcoming|popular)$/,
-  /^discover\/movie$/,
+  /^discover\/(movie|tv)$/,
   /^trending\/(movie|tv)\/(day|week)$/,
   /^tv\/\d+$/,
   /^tv\/\d+\/credits$/,
@@ -43,6 +43,10 @@ const ALLOWED_PARAMS = [
   "release_date.lte",
   "sort_by",
   "with_release_type",
+  // discover/tv filters, for the TV Coming Soon row
+  "first_air_date.gte",
+  "first_air_date.lte",
+  "with_original_language",
 ];
 
 /**

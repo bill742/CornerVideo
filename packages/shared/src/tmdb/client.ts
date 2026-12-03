@@ -24,6 +24,53 @@ function releaseWindow(): { from: string; to: string } {
   };
 }
 
+/** How far ahead the TV "Coming Soon" row looks for premieres. */
+const UPCOMING_TV_DAYS = 90;
+
+/** A Date as YYYY-MM-DD in the device's own time zone (not UTC). */
+function localDateString(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * The discover/tv query behind the TV "Coming Soon" row. TMDB has no upcoming
+ * TV list, so this asks for English-language shows whose first episode airs
+ * from tomorrow to UPCOMING_TV_DAYS out, most popular first; callers then
+ * re-sort soonest first. Sorting by date alone fills the row with obscure
+ * listings, and without the language filter about half of it is shows most
+ * members can't watch here.
+ *
+ * Only brand-new shows: a returning show's new season keeps its original
+ * first_air_date, so it never matches.
+ *
+ * Exported so the web app's own loader builds the identical query.
+ */
+export function upcomingTVSearchParams(now = new Date()): URLSearchParams {
+  const from = new Date(now);
+  from.setDate(from.getDate() + 1);
+  const to = new Date(now);
+  to.setDate(to.getDate() + UPCOMING_TV_DAYS);
+
+  return new URLSearchParams({
+    "first_air_date.gte": localDateString(from),
+    "first_air_date.lte": localDateString(to),
+    include_adult: "false",
+    language: "en-US",
+    page: "1",
+    sort_by: "popularity.desc",
+    with_original_language: "en",
+  });
+}
+
+/** Soonest premiere first, for the TV "Coming Soon" row. */
+export function sortByFirstAirDate(shows: TVShow[]): TVShow[] {
+  return [...shows].sort((a, b) =>
+    (a.first_air_date ?? "").localeCompare(b.first_air_date ?? ""),
+  );
+}
+
 // ─── Configuration ────────────────────────────────────────────────────────────
 
 export interface TmdbClientConfig {
@@ -211,6 +258,14 @@ export function createTmdbClient({
 
     getTrendingTV(): Promise<TVShow[] | null> {
       return fetchApiList<TVShow>(`${baseUrl}/trending/tv/week?language=en-US`);
+    },
+
+    /** "Coming Soon" for TV: new shows premiering soon. See upcomingTVSearchParams. */
+    async getUpcomingTV(): Promise<TVShow[] | null> {
+      const shows = await fetchApiList<TVShow>(
+        `${baseUrl}/discover/tv?${upcomingTVSearchParams()}`,
+      );
+      return shows && sortByFirstAirDate(shows);
     },
 
     getOnTheAirTV(region: string): Promise<TVShow[] | null> {

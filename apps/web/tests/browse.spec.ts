@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const MOVIE_ROWS = ["In Theatres", "New on Digital", "Coming Soon"];
+const TV_ROWS = ["Trending This Week", "Currently Airing", "Coming Soon"];
 
 test.describe("Browse", () => {
   test("The movies aisle shows the release rows with movies in each", async ({
@@ -19,6 +20,35 @@ test.describe("Browse", () => {
       const section = heading.locator("xpath=ancestor::section[1]");
       await expect(section.getByRole("link").first()).toBeVisible();
     }
+  });
+
+  test("The TV aisle shows its rows with shows in each", async ({ page }) => {
+    await page.goto("/tv");
+
+    for (const name of TV_ROWS) {
+      const heading = page.getByRole("heading", { name });
+      await expect(heading).toBeVisible();
+
+      const section = heading.locator("xpath=ancestor::section[1]");
+      await expect(section.getByRole("link").first()).toBeVisible();
+    }
+  });
+
+  test("TV Coming Soon lists premieres after today, soonest first", async ({
+    request,
+  }) => {
+    const response = await request.get("/api/tv/upcoming");
+    expect(response.ok()).toBe(true);
+
+    const shows: { first_air_date: string }[] = await response.json();
+    expect(shows.length).toBeGreaterThan(0);
+
+    const dates = shows.map((show) => show.first_air_date);
+    // Compared as YYYY-MM-DD strings. The loader starts at tomorrow in the
+    // server's time zone, so allow today in case the runner's date is ahead.
+    const today = new Date().toISOString().slice(0, 10);
+    for (const date of dates) expect(date >= today).toBe(true);
+    expect(dates).toEqual([...dates].sort());
   });
 
   test("A film in theatres is not repeated under New on Digital", async ({
