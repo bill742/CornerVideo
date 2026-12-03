@@ -17,6 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 
 import { AuthProvider, useAuth } from "@/lib/auth-context";
+import { BrowsePreferencesProvider } from "@/lib/browse-preferences";
 import { reminderUrl } from "@/lib/reminders";
 import { restoreTheme } from "@/lib/appearance";
 import { SignInPromptProvider } from "@/lib/sign-in-prompt";
@@ -87,9 +88,11 @@ function RootNavigator() {
   }
 
   return (
-    <SignInPromptProvider>
-      <RootStack signedInAtLaunch={session !== null} />
-    </SignInPromptProvider>
+    <BrowsePreferencesProvider>
+      <SignInPromptProvider>
+        <RootStack signedInAtLaunch={session !== null} />
+      </SignInPromptProvider>
+    </BrowsePreferencesProvider>
   );
 }
 

@@ -12,7 +12,7 @@ import { getProfile } from "@/lib/actions/profile";
 import { requireUser } from "@/lib/auth";
 import { getMembership, getPremiumPrices } from "@/lib/billing";
 import { createClient } from "@/lib/supabase/server";
-import { DEFAULT_REGION } from "@/types";
+import { DEFAULT_REGION, browsePreferencesFrom } from "@/types";
 
 import { PreferencesForm } from "./preferences-form";
 
@@ -37,6 +37,7 @@ export default async function ProfilePage({ searchParams }: Props) {
       getPremiumPrices(),
     ]);
 
+  const preferences = browsePreferencesFrom(profile);
   const flag = checkout ?? billing;
   const notice = (
     flag && NOTICES.has(flag) ? flag : undefined
@@ -56,7 +57,9 @@ export default async function ProfilePage({ searchParams }: Props) {
       <div className="space-y-4">
         <h2 className="text-xl font-semibold">Preferences</h2>
         <PreferencesForm
+          initialHiddenMedia={preferences.hidden_media}
           initialRegion={profile?.region ?? DEFAULT_REGION}
+          initialStartPage={preferences.start_page}
           initialTheme={profile?.theme ?? "system"}
         />
       </div>

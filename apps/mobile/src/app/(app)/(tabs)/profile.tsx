@@ -11,6 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BRAND, REGIONS } from "@moviewatchlist/shared";
 
 import { AppearanceSetting } from "@/components/appearance-setting";
+import { BrowsePreferencesSetting } from "@/components/browse-preferences-setting";
 import { AccountSecuritySetting } from "@/components/account-security-setting";
 import { DeleteAccountSetting } from "@/components/delete-account-setting";
 import { GuestTab } from "@/components/sign-in-prompt-panel";
@@ -159,6 +160,8 @@ export default function ProfileScreen() {
           Shared with the web app.
         </Text>
         <AppearanceSetting />
+
+        <BrowsePreferencesSetting />
 
         <Text className="mt-8 text-xs uppercase tracking-wide text-muted">
           Notifications

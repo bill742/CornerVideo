@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Oswald, Public_Sans } from "next/font/google";
 
 import { AttributionCapture } from "@/components/attribution-capture";
+import { BrowsePreferencesSync } from "@/components/browse-preferences-sync";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { PendingAddCompleter } from "@/components/pending-add-completer";
@@ -100,6 +101,7 @@ export default function RootLayout({
           <SiteNotice />
           <PendingAddCompleter />
           <AttributionCapture />
+          <BrowsePreferencesSync />
         </ThemeProvider>
       </body>
     </html>

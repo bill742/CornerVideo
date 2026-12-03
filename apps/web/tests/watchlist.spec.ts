@@ -231,6 +231,13 @@ test.describe("Watchlist", () => {
 
     await openAddMenu(page);
     await expect(page.getByRole("menuitem")).toHaveCount(3);
+    // Let the menu's fade-in finish first: mid-fade text is partly
+    // transparent and fails axe's contrast check.
+    await expect
+      .poll(() =>
+        page.getByRole("menu").evaluate((el) => getComputedStyle(el).opacity)
+      )
+      .toBe("1");
 
     // Radix renders the open menu at the end of <body>, outside the page's
     // landmarks, as floating menus are. The page itself is scanned with

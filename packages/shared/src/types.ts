@@ -1,4 +1,5 @@
 import type { HeardFrom } from "./attribution";
+import type { StartPage } from "./browse-preferences";
 
 // ─── TMDB — Movies ────────────────────────────────────────────────────────────
 
@@ -199,6 +200,10 @@ export interface Profile {
   avatar_url: string | null;
   region: string;
   theme: Theme;
+  /** Browse preferences (migration 006; see browse-preferences.ts). */
+  start_page: StartPage;
+  hidden_media: MediaType | null;
+  show_specials: boolean;
   /** First-touch UTM tags and the sign-up survey answer (migration 005). */
   utm_source: string | null;
   utm_medium: string | null;

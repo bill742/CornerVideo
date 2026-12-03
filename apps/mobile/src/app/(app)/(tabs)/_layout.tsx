@@ -1,8 +1,10 @@
-import { Tabs, useRouter } from "expo-router";
+import { useEffect, useRef } from "react";
+import { Tabs, usePathname, useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import type { ColorValue } from "react-native";
 
 import { useAuth } from "@/lib/auth-context";
+import { useBrowsePreferences } from "@/lib/browse-preferences";
 import { useSignInPrompt } from "@/lib/sign-in-prompt";
 import { useBrand } from "@/lib/theme";
 
@@ -23,6 +25,21 @@ export default function TabsLayout() {
   const { session } = useAuth();
   const { runWithAccount } = useSignInPrompt();
   const router = useRouter();
+  const pathname = usePathname();
+  const { known, preferences } = useBrowsePreferences();
+
+  // A member whose start page is My Shelf opens on it (Membership →
+  // Preferences). Once per launch, and only while they're still on the
+  // Browse tab they opened on, so a late profile read never pulls them away.
+  // Browse picks Movies or TV itself.
+  const startApplied = useRef(false);
+  useEffect(() => {
+    if (startApplied.current || !session || !known) return;
+    startApplied.current = true;
+    if (preferences.start_page === "shelf" && pathname === "/") {
+      router.navigate("/watchlist");
+    }
+  }, [known, pathname, preferences.start_page, router, session]);
 
   /**
    * My Shelf and Membership need an account: for a guest the tab opens the

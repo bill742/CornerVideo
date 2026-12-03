@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 
 import { readAttribution } from "@/lib/attribution";
+import { syncPreferenceCookies } from "@/lib/browse-preferences";
+import { startPagePath } from "@/lib/browse-preferences-cookies";
 import { safeNextPath } from "@/lib/safe-next-path";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,13 +40,18 @@ async function recordOAuthAttribution(
 export async function GET(request: Request) {
   const { origin, searchParams } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = safeNextPath(searchParams.get("next"));
+  // Without one, the member goes to their start page.
+  const requested = searchParams.get("next");
 
   if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       await recordOAuthAttribution(supabase, data.user);
+      const preferences = await syncPreferenceCookies(supabase, data.user.id);
+      const next = requested
+        ? safeNextPath(requested)
+        : startPagePath(preferences.start_page);
       const forwardedHost = request.headers.get("x-forwarded-host");
       if (forwardedHost) {
         return NextResponse.redirect(`https://${forwardedHost}${next}`);

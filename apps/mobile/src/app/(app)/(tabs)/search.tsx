@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { MultiSearchItem } from "@moviewatchlist/shared";
 
 import { PosterCard } from "@/components/poster-card";
+import { useBrowsePreferences } from "@/lib/browse-preferences";
 import { tmdb } from "@/lib/tmdb";
 import { useBrand } from "@/lib/theme";
 import { VhsLoader } from "@/components/vhs-loader";
@@ -26,6 +27,11 @@ export default function SearchScreen() {
   const [results, setResults] = useState<MultiSearchItem[]>([]);
   const [loading, setLoading] = useState(false);
   const requestId = useRef(0);
+  // A kind hidden in Membership → Preferences is left out of the results.
+  const hidden = useBrowsePreferences().preferences.hidden_media;
+  const shown = hidden
+    ? results.filter((item) => item.media_type !== hidden)
+    : results;
 
   useEffect(() => {
     const query = term.trim();
@@ -77,7 +83,7 @@ export default function SearchScreen() {
         <FlatList
           columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}
           contentContainerStyle={{ gap: 16, paddingBottom: 24, paddingTop: 8 }}
-          data={padToColumns(results)}
+          data={padToColumns(shown)}
           keyExtractor={(item, index) =>
             item ? `${item.media_type}-${item.id}` : `placeholder-${index}`
           }

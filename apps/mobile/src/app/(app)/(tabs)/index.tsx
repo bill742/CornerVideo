@@ -6,6 +6,7 @@ import type { MediaType, Movie, TVShow } from "@moviewatchlist/shared";
 
 import { MediaTabs } from "@/components/media-tabs";
 import { PosterCard } from "@/components/poster-card";
+import { otherMedia, useBrowsePreferences } from "@/lib/browse-preferences";
 import { getRegion } from "@/lib/profile";
 import { tmdb } from "@/lib/tmdb";
 import { VhsLoader } from "@/components/vhs-loader";
@@ -59,7 +60,15 @@ export default function BrowseScreen() {
   const [onTheAir, setOnTheAir] = useState<TVShow[]>([]);
   const [tvComingSoon, setTVComingSoon] = useState<TVShow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<MediaType>("movie");
+  // Until the member picks a tab, Browse opens on their start page; with a
+  // kind hidden (Membership → Preferences) it shows only the other, with no
+  // switch.
+  const { preferences } = useBrowsePreferences();
+  const [chosenTab, setActiveTab] = useState<MediaType | null>(null);
+  const hidden = preferences.hidden_media;
+  const activeTab: MediaType = hidden
+    ? otherMedia(hidden)
+    : (chosenTab ?? (preferences.start_page === "tv" ? "tv" : "movie"));
 
   // Region is cached in memory, so on most focuses this resolves without any
   // I/O and the early return means no TMDB requests either. Changing it in
@@ -112,7 +121,9 @@ export default function BrowseScreen() {
     <SafeAreaView className="flex-1 bg-bg" edges={["top"]}>
       <View className="gap-3 px-4 py-3">
         <Text className="font-display text-3xl text-fg">Browse the aisles</Text>
-        <MediaTabs active={activeTab} onChange={setActiveTab} />
+        {hidden ? null : (
+          <MediaTabs active={activeTab} onChange={setActiveTab} />
+        )}
       </View>
 
       {loading ? (

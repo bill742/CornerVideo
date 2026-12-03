@@ -53,6 +53,8 @@ const STATUS_FILTERS: { label: string; value: StatusFilter }[] = [
 
 interface Props {
   entries: WatchlistEntry[];
+  /** The kind hidden in Membership → Preferences: no tabs, only the other. */
+  hidden: MediaType | null;
 }
 
 /**
@@ -61,8 +63,13 @@ interface Props {
  * resolves every row against TMDB — re-running that on each filter change
  * would mean a fresh set of API calls just to hide some rows.
  */
-function WatchlistView({ entries }: Props) {
-  const [mediaTab, setMediaTab] = useState<MediaType>("movie");
+function WatchlistView({ entries, hidden }: Props) {
+  const [chosenTab, setMediaTab] = useState<MediaType>("movie");
+  const mediaTab: MediaType = hidden
+    ? hidden === "movie"
+      ? "tv"
+      : "movie"
+    : chosenTab;
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const mediaEntries = useMemo(
@@ -82,17 +89,19 @@ function WatchlistView({ entries }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-card flex w-fit gap-1 rounded-sm border p-1">
-        {MEDIA_TABS.map((tab) => (
-          <TabButton
-            active={tab.value === mediaTab}
-            icon={tab.icon}
-            key={tab.value}
-            label={tab.label}
-            onClick={() => setMediaTab(tab.value)}
-          />
-        ))}
-      </div>
+      {!hidden && (
+        <div className="bg-card flex w-fit gap-1 rounded-sm border p-1">
+          {MEDIA_TABS.map((tab) => (
+            <TabButton
+              active={tab.value === mediaTab}
+              icon={tab.icon}
+              key={tab.value}
+              label={tab.label}
+              onClick={() => setMediaTab(tab.value)}
+            />
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-1">
         {STATUS_FILTERS.map((filter) => (
