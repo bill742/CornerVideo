@@ -2,11 +2,16 @@ import { useEffect, useState } from "react";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Image } from "expo-image";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import type { CastAndCrew, TVShow } from "@moviewatchlist/shared";
+import {
+  type CastAndCrew,
+  listedSeasons,
+  type TVShow,
+} from "@moviewatchlist/shared";
 
 import { CastRow } from "@/components/cast-row";
 import { TrailerButton } from "@/components/trailer-button";
 import { WatchlistButton } from "@/components/watchlist-button";
+import { useBrowsePreferences } from "@/lib/browse-preferences";
 import { tmdb } from "@/lib/tmdb";
 import { VhsLoader } from "@/components/vhs-loader";
 
@@ -16,6 +21,9 @@ export default function TVDetailScreen() {
   const [show, setShow] = useState<TVShow | null>(null);
   const [cast, setCast] = useState<CastAndCrew[]>([]);
   const [loading, setLoading] = useState(true);
+  // Specials (season 0) are listed last, and only for members who chose to
+  // see them (Membership → Preferences).
+  const showSpecials = useBrowsePreferences().preferences.show_specials;
 
   useEffect(() => {
     let active = true;
@@ -106,7 +114,7 @@ export default function TVDetailScreen() {
           <Text className="mb-3 mt-8 font-display text-xl text-fg">
             Seasons
           </Text>
-          {show.seasons.map((season) => {
+          {listedSeasons(show.seasons, showSpecials).map((season) => {
             const poster = tmdb.imageUrl(season.poster_path, "w185");
             return (
               <Pressable

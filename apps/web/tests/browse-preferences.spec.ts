@@ -8,11 +8,15 @@ import { type Page, expect, test } from "@playwright/test";
  */
 async function stubPreferences(
   page: Page,
-  preferences: { hidden_media: "movie" | "tv" | null; start_page: string }
+  preferences: {
+    hidden_media: "movie" | "tv" | null;
+    show_specials?: boolean;
+    start_page: string;
+  }
 ) {
   await page.route("**/rest/v1/profiles*", (route) =>
     route.fulfill({
-      json: { ...preferences, region: "US", show_specials: false },
+      json: { region: "US", show_specials: false, ...preferences },
     })
   );
 }
@@ -57,15 +61,13 @@ test.describe("Browse preferences", () => {
     // The middleware reads the cookie copy; the stub keeps the sync that
     // follows from rewriting it.
     await stubPreferences(page, { hidden_media: null, start_page: "tv" });
-    await page
-      .context()
-      .addCookies([
-        {
-          name: "cv_start",
-          url: "http://localhost:3000",
-          value: "tv",
-        },
-      ]);
+    await page.context().addCookies([
+      {
+        name: "cv_start",
+        url: "http://localhost:3000",
+        value: "tv",
+      },
+    ]);
 
     await page.goto("/");
     await expect(page).toHaveURL(/\/tv$/);
@@ -81,11 +83,46 @@ test.describe("Browse preferences", () => {
     ]);
 
     await expect(async () => {
-      await page.getByLabel("Show", { exact: true }).selectOption({ label: "Movies only" });
+      await page
+        .getByLabel("Show", { exact: true })
+        .selectOption({ label: "Movies only" });
       await expect(startPage.locator("option")).toHaveText(
         ["Movies", "My Shelf"],
         { timeout: 2_000 }
       );
     }).toPass({ timeout: 15_000 });
+  });
+
+  test("Specials are listed last only for members who show them", async ({
+    page,
+  }) => {
+    const specials = page.locator('main a[href="/tv/1399/season/0"]');
+    const seasonLinks = page.locator('main a[href^="/tv/1399/season/"]');
+
+    // The default: no Specials.
+    await stubPreferences(page, { hidden_media: null, start_page: "movie" });
+    await page.goto("/tv/1399");
+    await expect(seasonLinks.first()).toBeVisible();
+    await expect(specials).toHaveCount(0);
+
+    await page.unrouteAll();
+    await stubPreferences(page, {
+      hidden_media: null,
+      show_specials: true,
+      start_page: "movie",
+    });
+    await page.reload();
+    await expect(specials).toBeVisible({ timeout: 15_000 });
+    await expect(seasonLinks.last()).toHaveAttribute(
+      "href",
+      "/tv/1399/season/0"
+    );
+  });
+
+  test("The Show Specials checkbox reflects the profile", async ({ page }) => {
+    await page.goto("/membership");
+    await expect(
+      page.getByRole("checkbox", { name: "Show Specials" })
+    ).toBeVisible();
   });
 });

@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import type { WatchlistItem } from "@moviewatchlist/shared";
 import { Platform } from "react-native";
 
+import { readStoredBrowsePreferences } from "./browse-preferences-store";
 import { isPremium } from "./premium";
 import { signedInUserId } from "./session";
 import { tmdb } from "./tmdb";
@@ -136,7 +137,10 @@ function reminderDate(day: string | null | undefined): Date | null {
  * reports a failed request as null, and treating an outage as "nothing coming"
  * would make the sync cancel every reminder.
  */
-async function lookupRelease(item: WatchlistItem): Promise<Release | null> {
+async function lookupRelease(
+  item: WatchlistItem,
+  showSpecials: boolean,
+): Promise<Release | null> {
   if (item.media_type === "movie") {
     const movie = await tmdb.getMovie(item.tmdb_id);
     if (!movie) throw new Error(`TMDB lookup failed for movie ${item.tmdb_id}`);
@@ -156,6 +160,10 @@ async function lookupRelease(item: WatchlistItem): Promise<Release | null> {
   const show = await tmdb.getTVShow(item.tmdb_id);
   if (!show) throw new Error(`TMDB lookup failed for TV ${item.tmdb_id}`);
   const episode = show.next_episode_to_air;
+  // A Special (season 0) alerts only members who list Specials (Membership →
+  // Preferences). TMDB gives only the very next episode, so the show waits
+  // for its following regular one until a later sync.
+  if (episode?.season_number === 0 && !showSpecials) return null;
   const date = reminderDate(episode?.air_date);
   if (!episode?.air_date || !date) return null;
 
@@ -170,10 +178,14 @@ async function lookupRelease(item: WatchlistItem): Promise<Release | null> {
 }
 
 async function lookupReleases(items: WatchlistItem[]): Promise<Release[]> {
+  const showSpecials =
+    (await readStoredBrowsePreferences())?.show_specials ?? false;
   const releases: Release[] = [];
   for (let i = 0; i < items.length; i += LOOKUP_CONCURRENCY) {
     const batch = items.slice(i, i + LOOKUP_CONCURRENCY);
-    const found = await Promise.all(batch.map(lookupRelease));
+    const found = await Promise.all(
+      batch.map((item) => lookupRelease(item, showSpecials)),
+    );
     for (const release of found) {
       if (release) releases.push(release);
     }
@@ -332,10 +344,12 @@ export async function shouldOfferAlerts(
     if (!permission.granted && !permission.canAskAgain) return null;
     if (!(await isPremium())) return null;
 
-    const release = await lookupRelease({
-      media_type: mediaType,
-      tmdb_id: tmdbId,
-    } as WatchlistItem);
+    const showSpecials =
+      (await readStoredBrowsePreferences())?.show_specials ?? false;
+    const release = await lookupRelease(
+      { media_type: mediaType, tmdb_id: tmdbId } as WatchlistItem,
+      showSpecials,
+    );
     if (!release || release.date.getTime() <= Date.now()) return null;
     return { title: release.title };
   } catch {

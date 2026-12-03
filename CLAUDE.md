@@ -360,14 +360,17 @@ Monday numbers are `supabase/queries/weekly-metrics.sql`.
 **Browse preferences** (migration 006): `start_page`, `hidden_media` and
 `show_specials` on `profiles`, shared by both apps and typed in
 `packages/shared/src/browse-preferences.ts` (values duplicated in the
-migration's CHECKs). Web pages are mostly static, so the start page and
-hidden kind are copied into the `cv_start` / `cv_hide` cookies
+migration's CHECKs). Web pages are mostly static, so the start page, hidden
+kind and Specials choice are copied into the `cv_start` / `cv_hide` /
+`cv_specials` cookies
 (`src/lib/browse-preferences-cookies.ts`): written on sign-in and on save,
 refreshed or cleared by `BrowsePreferencesSync` (root layout), and read in the
-browser with `useHiddenMedia()`. A hidden kind drops out of the aisle switch,
-the header's Browse link, search, My Shelf and cast pages. Mobile keeps them
+browser with `useHiddenMedia()` / `useShowSpecials()`. A hidden kind drops
+out of the aisle switch, the header's Browse link, search, My Shelf and cast
+pages. Season lists go through `listedSeasons()`: Specials (season 0) only
+when shown, and last; mobile New release alerts skip a Special otherwise. Mobile keeps them
 in `BrowsePreferencesProvider` (`src/lib/browse-preferences.tsx`, cached in
-AsyncStorage like the theme). Anything new that lists both kinds should
+AsyncStorage by `browse-preferences-store.ts`, like the theme). Anything new that lists both kinds should
 respect the hidden one.
 
 **Password reset** goes through the web app for both apps: `requestPasswordReset`

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Switch, Text, View } from "react-native";
 import {
   HIDDEN_MEDIA_OPTIONS,
   type BrowsePreferences,
@@ -7,9 +7,11 @@ import {
 } from "@moviewatchlist/shared";
 
 import { useBrowsePreferences } from "@/lib/browse-preferences";
+import { syncReminders } from "@/lib/reminders";
 
 /**
- * Show (hide Movies or TV) and Start page, on the Membership tab. Shared with
+ * Show (hide Movies or TV), Start page and Show Specials, on the Membership
+ * tab. Shared with
  * the web Membership page through the profile row. Plain copy: the brand
  * guide keeps settings text joke-free.
  */
@@ -23,6 +25,8 @@ function BrowsePreferencesSetting() {
     setError(null);
     try {
       await update(changes);
+      // New release alerts skip Specials unless they're shown.
+      if ("show_specials" in changes) syncReminders();
     } catch {
       setError("Could not save your preference. Try again.");
     } finally {
@@ -60,6 +64,22 @@ function BrowsePreferencesSetting() {
       <Text className="mt-2 text-xs text-muted">
         Where the app opens when you&apos;re signed in.
       </Text>
+
+      <View className="mt-8 flex-row items-center gap-4 rounded-md border border-line px-4 py-3">
+        <View className="flex-1">
+          <Text className="text-base text-fg">Show Specials</Text>
+          <Text className="mt-1 text-xs text-muted">
+            Lists a show&apos;s Specials (extras, holiday episodes) after its
+            seasons, with New release alerts for them.
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel="Show Specials"
+          disabled={saving}
+          onValueChange={(value) => save({ show_specials: value })}
+          value={preferences.show_specials}
+        />
+      </View>
 
       {error ? (
         <Text

@@ -6,6 +6,7 @@ import "server-only";
 import {
   HIDDEN_MEDIA_COOKIE,
   PREFERENCE_COOKIE_MAX_AGE,
+  SHOW_SPECIALS_COOKIE,
   START_PAGE_COOKIE,
 } from "@/lib/browse-preferences-cookies";
 import { type BrowsePreferences, browsePreferencesFrom } from "@/types";
@@ -42,6 +43,11 @@ export async function writePreferenceCookies(
     store.set(HIDDEN_MEDIA_COOKIE, preferences.hidden_media, options);
   } else {
     store.delete(HIDDEN_MEDIA_COOKIE);
+  }
+  if (preferences.show_specials) {
+    store.set(SHOW_SPECIALS_COOKIE, "1", options);
+  } else {
+    store.delete(SHOW_SPECIALS_COOKIE);
   }
 }
 

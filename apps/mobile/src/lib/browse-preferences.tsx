@@ -7,7 +7,6 @@ import {
   useMemo,
   useState,
 } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   type BrowsePreferences,
   browsePreferencesFrom,
@@ -16,15 +15,13 @@ import {
 } from "@moviewatchlist/shared";
 
 import { useAuth } from "./auth-context";
+import {
+  clearStoredBrowsePreferences,
+  readStoredBrowsePreferences,
+  storeBrowsePreferences,
+} from "./browse-preferences-store";
 import { requireUserId } from "./session";
 import { supabase } from "./supabase";
-
-/**
- * The device's copy of the browse preferences, so launch can open on the
- * member's start page before the profile has been read. The profile row is
- * the source of truth, shared with the web app's Membership page.
- */
-const STORAGE_KEY = "browse:preferences";
 
 interface BrowsePreferencesContextValue {
   preferences: BrowsePreferences;
@@ -39,22 +36,6 @@ interface BrowsePreferencesContextValue {
 
 const BrowsePreferencesContext =
   createContext<BrowsePreferencesContextValue | null>(null);
-
-async function readStored(): Promise<BrowsePreferences | null> {
-  const raw = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
-  if (!raw) return null;
-  try {
-    return browsePreferencesFrom(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-
-function store(preferences: BrowsePreferences) {
-  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)).catch(
-    () => {},
-  );
-}
 
 /**
  * Start page, hidden kind and Specials, for a signed-in member (Membership →
@@ -82,7 +63,7 @@ function BrowsePreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    readStored().then((saved) => {
+    readStoredBrowsePreferences().then((saved) => {
       if (active) setStored(saved);
     });
     return () => {
@@ -96,11 +77,9 @@ function BrowsePreferencesProvider({ children }: { children: ReactNode }) {
 
     if (!userId) {
       // Signed out: the next account on this device starts from defaults.
-      AsyncStorage.removeItem(STORAGE_KEY)
-        .catch(() => {})
-        .then(() => {
-          if (active) setStored(null);
-        });
+      clearStoredBrowsePreferences().then(() => {
+        if (active) setStored(null);
+      });
       return () => {
         active = false;
       };
@@ -116,7 +95,7 @@ function BrowsePreferencesProvider({ children }: { children: ReactNode }) {
         if (!active || error || !data) return;
         const next = browsePreferencesFrom(data);
         setFromProfile({ preferences: next, userId });
-        store(next);
+        storeBrowsePreferences(next);
       });
     return () => {
       active = false;
@@ -133,13 +112,15 @@ function BrowsePreferencesProvider({ children }: { children: ReactNode }) {
         .from("profiles")
         .update({
           hidden_media: next.hidden_media,
+          show_specials: next.show_specials,
           start_page: next.start_page,
           updated_at: new Date().toISOString(),
         })
         .eq("id", id);
       if (error) throw new Error(error.message);
       setFromProfile({ preferences: next, userId: id });
-      store(next);
+      // Awaited: New release alerts read this copy right after a save.
+      await storeBrowsePreferences(next);
     },
     [preferences],
   );

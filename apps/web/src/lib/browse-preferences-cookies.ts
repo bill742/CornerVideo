@@ -9,6 +9,8 @@ import type { MediaType, StartPage } from "@/types";
  *   keep Workers CPU down).
  * - HIDDEN_MEDIA_COOKIE lets the static browse, search and cast pages hide a
  *   kind of title in the browser as soon as they hydrate.
+ * - SHOW_SPECIALS_COOKIE ("1" when on) lets the cached show pages list
+ *   Specials (season 0) for members who want them.
  *
  * Not HttpOnly: client components read them. Neither is sensitive, and the
  * profile row stays the source of truth. Written on sign-in, on saving
@@ -16,6 +18,7 @@ import type { MediaType, StartPage } from "@/types";
  */
 export const START_PAGE_COOKIE = "cv_start";
 export const HIDDEN_MEDIA_COOKIE = "cv_hide";
+export const SHOW_SPECIALS_COOKIE = "cv_specials";
 
 /** A year: the cookies are rewritten on every page load anyway. */
 export const PREFERENCE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;

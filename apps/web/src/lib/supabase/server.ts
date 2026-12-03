@@ -1,5 +1,6 @@
-import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+
+import { createServerClient } from "@supabase/ssr";
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -15,7 +16,7 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, options, value }) =>
-              cookieStore.set(name, value, options),
+              cookieStore.set(name, value, options)
             );
           } catch {
             // setAll called from a Server Component — cookies are read-only there.
@@ -23,6 +24,6 @@ export async function createClient() {
           }
         },
       },
-    },
+    }
   );
 }
