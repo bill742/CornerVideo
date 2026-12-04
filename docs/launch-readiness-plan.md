@@ -39,7 +39,7 @@ you say otherwise:
 | Email TMDB about a commercial agreement | Day 1 | Blocks unblocking title pages later (audit #11), and Premium pricing |
 | Decisions | Done | D1: 25 titles. D2: Pricing waits for Premium. D3: landing page instead of About. D4: hello@cornervideo.app |
 | Set up `hello@` email routing | Done (Nov 5) | Rule forwards hello@cornervideo.app; send it a test message |
-| Confirm Cloudflare Web Analytics is on for the custom domain | Day 1 | It's injected by Cloudflare, not in the code; the Measurement section relies on it |
+| Confirm Cloudflare Web Analytics is on for the custom domain | Done (Dec 4) | It's injected by Cloudflare, not in the code; the Measurement section relies on it |
 | Record a 20-second GIF, a 45-second screen recording and landing-page screenshots | Before PR 4 | The landing page's How it works section uses the screenshots; every channel reuses the recordings |
 | Soft launch to ~20 friends | After all PRs | Note what confuses them; fix before Phase 2 |
 | Review Privacy and Terms drafts | Done (#63, Nov 19) | Drafted from the code's actual data flows; not legal advice |
