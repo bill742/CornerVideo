@@ -27,9 +27,10 @@ you say otherwise:
 
 - The audit says **"Add to my shelf"**; the brand guide's vocabulary map says
   **"Add to shelf"**. Keep **Add to shelf** (and the CTA "Start your shelf — free").
-- The marketing plan proposes **"Staff Picks" shelves**; the brand guide reserves
-  "Staff Picks" for the AI assistant. Not a Phase 1 item, but pick a different
-  name (e.g. "Clerk's Shelf") before Phase 2 or update the guide.
+- The marketing plan proposed **"Staff Picks" shelves**; the brand guide reserves
+  "Staff Picks" for the AI assistant. **Decided (Dec 4):** "Staff Picks" stays
+  reserved for the AI recommendations, and the hand-made themed lists are the
+  **Clerk's Shelf**. The marketing plan, SEO audit and brand guide use it.
 
 ## Things only you can do (no code)
 
@@ -293,8 +294,8 @@ prices, and nothing links to `/pricing`.
 ## Docs to update as PRs land
 
 - `docs/corner-video-brand-guide.md`: ✅ landing page vs Browse (`/movies`,
-  `/tv`), free-tier copy and waitlist consent wording. Still open: the
-  "Staff Picks" naming resolution, and its JSON-LD example says
+  `/tv`), free-tier copy and waitlist consent wording. ✅ "Clerk's Shelf"
+  for the themed lists (Dec 4). Still open: its JSON-LD example says
   `"operatingSystem": "Web, iOS, Android"` while the site uses `"Web"` until the
   apps ship.
 - `CLAUDE.md`: ✅ new routes, migration 005 tables and the `join_waitlist` rule

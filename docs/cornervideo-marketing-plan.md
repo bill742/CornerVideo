@@ -40,7 +40,7 @@ Corner Video is the calm, good-looking alternative to trackers that feel like sp
 | It feels like browsing, not admin | The design | "Browse the aisles again." |
 | Quiet by design | No feed, no followers, no reviews to write | "No feed. No followers. Just your shelf." |
 
-**Voice:** the friendly clerk who knows your taste. Weekly shelves become "New on the wall this week", lists become "Staff Picks", the free limit is "your 25-tape shelf". Use it consistently — it's the one thing competitors can't copy quickly. Avoid Blockbuster's name, blue-and-yellow palette and ticket logo anywhere in marketing; nostalgia for the category is free, the brand is trademarked.
+**Voice:** the friendly clerk who knows your taste. Weekly shelves become "New on the wall this week", lists become shelves, hand-made themed lists are the "Clerk's Shelf" ("Staff Picks" is saved for the AI assistant), the free limit is "your 25-tape shelf". Use it consistently — it's the one thing competitors can't copy quickly. Avoid Blockbuster's name, blue-and-yellow palette and ticket logo anywhere in marketing; nostalgia for the category is free, the brand is trademarked.
 
 ## Premium and the free tier
 
@@ -70,7 +70,7 @@ Communities and press come first because they work in days; SEO and app-store se
 | 2 | **Nostalgia press** | PCWorld, What's on Netflix, TechRadar, No Film School, BroBible and Dexerto all covered BingeBrowse in August 2026 | Signups + waitlist | A short personal pitch to those same writers: "you covered the 3D Blockbuster; here's the one that keeps your list". Lead with a GIF and your story, not features |
 | 3 | **Launch directories** | One coordinated week across several surfaces outperforms a single Product Hunt day | Signups | Product Hunt + Uneed + BetaList + AlternativeTo listing (as an alternative to Letterboxd, Trakt and TV Time) in the same week |
 | 4 | **Weekly "New on the wall" content** | Fresh every Friday, cheap to make from data you already show | All three | One short vertical video (screen recording of the shelf + your voice) for TikTok, Instagram Reels, YouTube Shorts and Bluesky/X. The same list becomes the SEO release-calendar page |
-| 5 | **Shareable shelves** | Every shared shelf is an ad with a sign-up button | Signups | Public read-only shelf links with a per-shelf OG image (VHS spines). Ask users to share "My Staff Picks" |
+| 5 | **Shareable shelves** | Every shared shelf is an ad with a sign-up button | Signups | Public read-only shelf links with a per-shelf OG image (VHS spines). Ask users to share "My Shelf" |
 | 6 | **SEO** | Release-date queries never stop | Signups | The audit's quick wins, then release-calendar and curated title pages |
 | 7 | **Roundup outreach** | "Best movie tracker" SERPs are owned by listicles | Signups | Email TasteRay, DocumentaryTube and the iPhone/Android roundup authors once the homepage explains itself |
 | 8 | **App-store launch** | ASO and the first-week review push decide store ranking | Waitlist → installs → premium | TestFlight beta for the most active 50 users, then a launch email to the list |
@@ -101,7 +101,7 @@ Nothing gets promoted until the homepage explains itself; a Reddit spike onto to
 - [ ] Week 4 (Dec 1–3): Reddit maker posts, staggered a day apart; pitch the nostalgia writers the same week
 - [ ] Week 5: Product Hunt + Uneed + BetaList launch week, with a waitlist-only perk ("founding member price when the apps ship")
 - [ ] Week 5: **checkpoint** — compare against the 90-day targets and move them
-- [ ] Weeks 6–7: "Staff Picks for the holidays" shelves; a "Your 2026 rental receipt" shareable recap for anyone with 10+ watched titles — December is recap season
+- [ ] Weeks 6–7: a holiday Clerk's Shelf; a "Your 2026 rental receipt" shareable recap for anyone with 10+ watched titles — December is recap season
 - [ ] Week 8: Roundup outreach; first comparison page (TV Time alternative)
 
 ### Phase 3 — Hand off to mobile (weeks 9–12, Jan 4–31)
@@ -125,7 +125,7 @@ Once Phase 1 is done, the plan runs on a fixed weekly loop so it survives busy w
 | Thursday | Record and post the weekly video to TikTok, Reels, Shorts, Bluesky/X | 1 hr |
 | Friday | Answer every comment, reply, and support email from the week | 1 hr |
 | Any day | One community contribution that isn't a link — answer a "what tracker should I use" thread honestly, including when Corner Video isn't the answer | 30 min |
-| Every 2 weeks | One Staff Picks shelf, or one outreach batch (press, roundups) | 1.5 hrs |
+| Every 2 weeks | One Clerk's Shelf, or one outreach batch (press, roundups) | 1.5 hrs |
 | Monthly | Email the list: what's new on the site, the month's Coming Soon wall, a progress note on the apps | 1 hr |
 
 The monthly email matters most. A waitlist that hears nothing for three months converts far worse on launch day than one that has been getting a useful note every month.
@@ -156,7 +156,7 @@ Track six numbers weekly; your own database and analytics already hold most of t
 | TMDB requires a paid commercial licence once premium launches | Medium | Ask now (audit action 6); price premium with that cost in mind |
 | 25-title cap turns launch traffic into churn | High | Premium section, rec. 1; watch the cap-hit log |
 | Reddit posts removed for self-promotion | Medium | Read each subreddit's rules first; lead with the build story; never post the same text twice |
-| Bingers or Simkl ships a nostalgic theme | Low | The voice, Staff Picks and shelf-sharing are harder to copy than a skin |
+| Bingers or Simkl ships a nostalgic theme | Low | The voice, the Clerk's Shelf and shelf-sharing are harder to copy than a skin |
 | "Corner Video" is generic and shares a name with real local stores | Medium | Always pair the name with "app" or the tagline; own the exact-match domain search by verifying Search Console early |
 | App review delays push the mobile launch | Medium | Keep the waitlist warm with the monthly email; don't promise a date publicly until approval |
 

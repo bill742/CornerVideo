@@ -41,7 +41,8 @@ naming work, and update the guide when a brand decision changes. The essentials:
   (no generic-term `aria-label`/`accessibilityLabel` overrides) so voice-control
   users can say what they see (WCAG 2.5.3). Sign-in,
   errors, settings and payments copy stays plain — no video-store jokes there.
-  "Staff Picks" is reserved for the future AI assistant.
+  "Staff Picks" is reserved for the future AI assistant;
+  hand-made themed lists are the **Clerk's Shelf**.
 - **Palette** is `BRAND_COLORS` (light + dark), mirrored as CSS variables in
   `apps/web/src/app/globals.css` and as NativeWind variables via
   `apps/mobile/src/lib/theme.ts` (`bg-bg`, `text-fg`, `bg-primary`, …; use

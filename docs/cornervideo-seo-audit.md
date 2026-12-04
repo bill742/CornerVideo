@@ -93,7 +93,7 @@ The winnable ground is release-date and "alternative" queries, not the head term
 | 11 | blockbuster nostalgia app / video store app | Easy | **Medium** | Commercial | About + press page |
 | 12 | tv premiere dates [season] 2026 | Moderate | **Medium** | Informational | Seasonal premiere calendar page |
 | 13 | movie premiere reminder app | Moderate | **Medium** | Commercial | Premium page (once notifications ship) |
-| 14 | staff picks [genre] movies | Easy | **Medium** | Informational | "Staff Picks" shelves — on-brand editorial |
+| 14 | staff picks [genre] movies | Easy | **Medium** | Informational | Clerk's Shelf themed lists — on-brand editorial |
 | 15 | simple watchlist app no social | Easy | **Medium** | Commercial | Homepage positioning line |
 | 16 | best app to track movies and tv shows | Hard | **Low** | Commercial | Get listed in the roundups instead |
 | 17 | letterboxd alternative | Hard | **Low** | Commercial | Comparison page (long game) |
@@ -113,7 +113,7 @@ The site has one indexable page; these seven take it to a few dozen without writ
 4. **Release calendar pages** — High, 1 day to build, then automatic. `/new-this-week` and `/coming-soon/november-2026` style pages generated from the same data as the shelves, each with a two-sentence clerk's intro written by you. These are the pages most likely to bring search traffic in the first three months.
 5. **Curated title pages** (after the TMDB conversation) — High, 1–2 days. Finding 2: unblock the titles on the current shelves only, with date blocks, add-to-shelf, schema and per-title OG images.
 6. **Comparison pages** — Medium, half a day each. `/vs/letterboxd` ("Letterboxd for your movies *and* shows"), `/vs/trakt`, `/tv-time-alternative`. Be scrupulously fair — say where each competitor is better.
-7. **Staff Picks shelves** — Medium, 1 hr each, ongoing. Themed lists ("Rainy Sunday rentals", "Straight-to-video gems") written in the store's voice. They are the on-brand version of Moviebase's "best heist movies to add to your watchlist" posts, and they're shareable on social.
+7. **Clerk's Shelf lists** — Medium, 1 hr each, ongoing. Themed lists ("Rainy Sunday rentals", "Straight-to-video gems") written in the store's voice. They are the on-brand version of Moviebase's "best heist movies to add to your watchlist" posts, and they're shareable on social.
 
 ## Technical SEO checklist
 
@@ -187,7 +187,7 @@ Corner Video wins on look and feel and loses on free-tier generosity; no competi
 | 10 | Weekly and monthly release-calendar pages | **High** | 1 day | #9 |
 | 11 | Unblock curated title pages with slugs, date blocks and `Movie`/`TVSeries` schema; add to sitemap | **High** | 1–2 days | #6, #4, #5 |
 | 12 | Comparison pages: Letterboxd, Trakt, TV Time alternative | Medium | Half day each | #9 |
-| 13 | Staff Picks shelves, one or two a month | Medium | 1 hr each | None |
+| 13 | Clerk's Shelf lists, one or two a month | Medium | 1 hr each | None |
 | 14 | Get listed in the "best movie tracker" roundups and on AlternativeTo | **High** | Ongoing | #2 — the site must explain itself first |
 
 ## Honest flags
