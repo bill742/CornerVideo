@@ -149,14 +149,14 @@ JSON-LD for the home page:
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Corner Video",
-  "url": "https://cornervideo.app",
+  "url": "https://cornervideo.app/",
   "description": "A movie and TV watchlist with premiere dates and new release alerts.",
   "applicationCategory": "EntertainmentApplication",
-  "operatingSystem": "Web, iOS, Android"
+  "operatingSystem": "Web"
 }
 ```
 
-Add `offers` and ratings only once pricing and store reviews exist; don't publish placeholder values.
+`operatingSystem` stays `"Web"` until the iOS and Android apps are in the stores, then becomes `"Web, iOS, Android"`. The `url` keeps the trailing slash so it matches the canonical and the sitemap. The live copy is in `apps/web/src/app/page.tsx`. Add `offers` and ratings only once pricing and store reviews exist; don't publish placeholder values.
 
 ## Visual direction
 
