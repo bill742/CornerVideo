@@ -85,13 +85,13 @@ Three phases: make the site ready to receive people, bring them in through Decem
 
 Nothing gets promoted until the homepage explains itself; a Reddit spike onto today's page would be wasted.
 
-- [ ] Search Console + Bing verified, sitemap submitted
-- [ ] Homepage explainer, **Start your shelf — free**, app waitlist field
-- [ ] Privacy, Terms, About, Pricing pages
-- [ ] Add to my shelf for logged-out visitors; per-title OG images
-- [ ] Decide the free cap (premium section, rec. 1)
+- [x] Search Console + Bing verified, sitemap submitted (Dec 4)
+- [x] Homepage explainer, **Start your shelf — free**, app waitlist field
+- [x] Privacy, Terms, About, Pricing pages (the landing page replaces About; Pricing waits for the Premium launch)
+- [x] Add to my shelf for logged-out visitors; per-title OG images (TMDB backdrop previews; a generated image waits for Workers Paid)
+- [x] Decide the free cap (premium section, rec. 1): 25 titles for now
 - [ ] Email TMDB about a commercial agreement
-- [ ] Analytics events in place (Measurement section)
+- [x] Analytics events in place (Measurement section): UTM capture, "How did you hear about us?", the cap-hit log and `weekly-metrics.sql`
 - [ ] Record a 20-second GIF and a 45-second screen-recording of browsing the aisles — every channel reuses these
 - [ ] Soft launch: send the link to 20 friends who watch a lot of TV; fix what confuses them
 

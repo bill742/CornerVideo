@@ -35,14 +35,14 @@ you say otherwise:
 
 | Task | When | Notes |
 | --- | --- | --- |
-| Verify Google Search Console (Domain property, DNS TXT in Cloudflare) and Bing Webmaster Tools (import from GSC) | Day 1 | Submit `https://cornervideo.app/sitemap.xml`; request indexing of `/`. Resubmit after PR 2 and PR 4 add pages |
+| Verify Google Search Console (Domain property, DNS TXT in Cloudflare) and Bing Webmaster Tools (import from GSC) | Done (Dec 4) | Both verified (Bing through `BingSiteAuth.xml`, #87 and #89) and the site submitted; waiting for them to process and report any issues. All of PR 2–5's pages were live before the submission, so no resubmit is needed |
 | Email TMDB about a commercial agreement | Day 1 | Blocks unblocking title pages later (audit #11), and Premium pricing |
 | Decisions | Done | D1: 25 titles. D2: Pricing waits for Premium. D3: landing page instead of About. D4: hello@cornervideo.app |
 | Set up `hello@` email routing | Done (Nov 5) | Rule forwards hello@cornervideo.app; send it a test message |
-| Confirm Cloudflare Web Analytics is on for the custom domain | Day 1 | It's injected by Cloudflare, not in the code; the Measurement section relies on it |
+| Confirm Cloudflare Web Analytics is on for the custom domain | Done (Dec 4) | It's injected by Cloudflare, not in the code; the Measurement section relies on it |
 | Record a 20-second GIF, a 45-second screen recording and landing-page screenshots | Before PR 4 | The landing page's How it works section uses the screenshots; every channel reuses the recordings |
 | Soft launch to ~20 friends | After all PRs | Note what confuses them; fix before Phase 2 |
-| Review Privacy and Terms drafts | PR 2 | Drafted from the code's actual data flows; not legal advice |
+| Review Privacy and Terms drafts | Done (#63, Nov 19) | Drafted from the code's actual data flows; not legal advice |
 
 ## Code work, as five PRs
 
@@ -223,7 +223,7 @@ to `/movies` and `/tv`. Add a signed-in visit to `/` that ends on `/movies`, a
 check that robots allows `/movies` but not `/movies/123`, and the sitemap
 entries.
 
-### PR 5 — Add to shelf for signed-out visitors + per-title share cards — built (Nov 25)
+### PR 5 — Add to shelf for signed-out visitors + per-title share cards — ✅ merged (#67)
 
 Audit findings 4 and 5, quick wins #4 and #5.
 
@@ -292,22 +292,25 @@ prices, and nothing links to `/pricing`.
 
 ## Docs to update as PRs land
 
-- `docs/corner-video-brand-guide.md`: landing page vs Browse (`/movies`, `/tv`)
-  and the landing H1, JSON-LD
-  `operatingSystem`, free-tier copy, consent line wording, the "Staff Picks"
-  naming resolution.
-- `CLAUDE.md`: new routes, migration 005 tables and the `join_waitlist` rule
+- `docs/corner-video-brand-guide.md`: ✅ landing page vs Browse (`/movies`,
+  `/tv`), free-tier copy and waitlist consent wording. Still open: the
+  "Staff Picks" naming resolution, and its JSON-LD example says
+  `"operatingSystem": "Web, iOS, Android"` while the site uses `"Web"` until the
+  apps ship.
+- `CLAUDE.md`: ✅ new routes, migration 005 tables and the `join_waitlist` rule
   (no direct table writes), attribution cookie, pending-add flow.
-- `PLAN.md`: add a "Launch readiness (before Phase 3 step 7)" section pointing
-  here; tick the privacy-policy blocker in Phase 4 step 2.
-- Tick boxes in `docs/cornervideo-marketing-plan.md` Phase 1.
+- `PLAN.md`: ✅ privacy-policy blocker in Phase 4 step 2 ("The privacy policy
+  page exists on web"). Still open: a "Launch readiness (before Phase 3 step 7)"
+  section pointing here.
+- ✅ Tick boxes in `docs/cornervideo-marketing-plan.md` Phase 1 (Dec 4).
 
 ## Explicitly out of scope for Phase 1
 
 - Unblocking `/movies/`, `/tv/`, `/cast-and-crew/` in `robots.ts`, slugs, and
   `Movie`/`TVSeries` JSON-LD — waits on the TMDB reply and Workers Paid
   (crawl load is what forced the block).
-- `/movies` and `/tv` index routes, release-calendar pages, comparison pages,
+- Release-calendar pages (the `/movies` and `/tv` index routes came early, in
+  PR 4), comparison pages,
   themed shelves — marketing Phase 2 / audit strategic #9–#13.
 - Sending email to the list (provider, unsubscribe flow) — first monthly email
   is Phase 2; the list just collects until then. Before the first send, add
