@@ -17,7 +17,7 @@ progress**: the core app is built — auth plus a tabbed app (browse / search /
 watchlist), movie & TV detail screens, and season/episode tracking, all sharing the
 Supabase project and TMDB client with web (PLAN.md Phase 3 items 1–5), plus
 premium-gated release-day reminders as local notifications (item 6). EAS
-Build is configured (item 7: `apps/mobile/eas.json`, bundle ID/package
+Build and EAS Update are configured (item 7: `apps/mobile/eas.json`, bundle ID/package
 `app.cornervideo`); the first TestFlight/Play internal builds are still
 outstanding — see the mobile README's "Builds and releases" section. **Phase 4 (payments) has
 started**: web Stripe billing and mobile RevenueCat purchases are built and
@@ -185,6 +185,13 @@ Expo changes fast. Key facts:
 - **TMDB reads:** the shared `createTmdbClient` (`packages/shared/src/tmdb/client.ts`)
   is the single source for both apps — it now covers movies, TV, season detail, credits,
   and multi-search. Add new TMDB endpoints there, not in app-local code.
+- **EAS Update:** `expo-updates` ships JS/asset changes to installed builds
+  (`eas update --channel <profile> --environment <env>`; channels match the build
+  profiles). The runtime version policy is `appVersion`, so **any native change**
+  (new native module or config plugin, permission, icon/splash, native `app.json`
+  setting, SDK upgrade) must bump `expo.version` in `app.json` and ship as a new
+  build. Otherwise an update could reach a binary that can't run it. Mobile README →
+  "Over-the-air updates".
 
 ## Web app tech stack
 

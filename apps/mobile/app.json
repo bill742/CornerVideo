@@ -56,6 +56,12 @@
         "projectId": "3ece0111-3427-4201-9d17-0be70d5ae616"
       }
     },
-    "owner": "bill742"
+    "owner": "bill742",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/3ece0111-3427-4201-9d17-0be70d5ae616"
+    }
   }
 }

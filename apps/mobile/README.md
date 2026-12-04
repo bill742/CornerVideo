@@ -124,7 +124,7 @@ eas build --profile development-simulator --platform ios
 
 When the build finishes, the EAS CLI offers to install it on a booted iOS simulator (in Device Hub on Xcode 27). Then run `expo start` and open the app. As with `development`, rebuild only when native dependencies change.
 
-All four extend `base`, which pins Node and pnpm to the repo's versions. Build numbers are managed remotely (`appVersionSource: "remote"`) and `production` auto-increments them. Bump `expo.version` in `app.json` for a new marketing version.
+All four extend `base`, which pins Node and pnpm to the repo's versions. Build numbers are managed remotely (`appVersionSource: "remote"`) and `production` auto-increments them. Bump `expo.version` in `app.json` for a new marketing version, and for any native change (see "Over-the-air updates" below).
 
 ### Environment variables
 
@@ -168,6 +168,21 @@ eas submit --platform android --latest   # Play internal track, as a draft relea
 Android submissions go up as **drafts** (`releaseStatus: "draft"`), which Play requires until the app has its first published release. Roll each draft out to internal testers in the Play Console. Once the app is past review, switch it to `completed` in `eas.json`.
 
 Use `eas build --profile preview` for a quick installable build on registered devices without going through the stores.
+
+### Over-the-air updates (EAS Update)
+
+`expo-updates` lets installed builds pick up JavaScript, styling and image changes without a new build. Each build profile has a channel (`eas.json`): `production` builds read the `production` channel, `preview` builds `preview`, and both dev-client profiles `development`. Updates are fetched in the background on launch and applied on the next cold start, so a tester may need to close and reopen the app twice.
+
+Publish from this directory, naming the channel and the EAS environment the bundle reads its `EXPO_PUBLIC_*` values from:
+
+```bash
+eas update --channel preview --environment preview --message "Fix shelf sorting"
+eas update --channel production --environment production --message "Fix shelf sorting"
+```
+
+Try a change on `preview` before `production`: a production update reaches every installed TestFlight and store build at once.
+
+An update only reaches builds with the same **runtime version**. The policy is `appVersion`, so the runtime version is `expo.version` in `app.json` (`1.0.0`). Anything native still needs a new build: a new native module or config plugin, a permission, the icon or splash screen, other `app.json` native settings, or an Expo SDK upgrade. **Bump `expo.version` with any such change**, before building, so updates for the new code never reach old builds that can't run it.
 
 ## In-app purchases (RevenueCat)
 
