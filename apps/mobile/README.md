@@ -16,8 +16,8 @@ Part of the [Corner Video monorepo](../../README.md); it shares a Supabase proje
 
 ## Tech Stack
 
-- [Expo SDK 56](https://docs.expo.dev/versions/v56.0.0/) with [Expo Router](https://docs.expo.dev/router/introduction) — file-based routing
-- [React Native 0.85](https://reactnative.dev) / [React 19](https://react.dev)
+- [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/) with [Expo Router](https://docs.expo.dev/router/introduction) — file-based routing
+- [React Native 0.86](https://reactnative.dev) / [React 19](https://react.dev)
 - [NativeWind 4.2](https://www.nativewind.dev) — Tailwind CSS **v3** syntax for React Native
 - [Supabase](https://supabase.com) — auth and Postgres, with AsyncStorage-backed sessions
 
@@ -82,6 +82,8 @@ pnpm --filter @moviewatchlist/mobile exec expo start -c
 **Android needs a development build, not Expo Go.** Since SDK 53, Expo Go for Android throws as soon as `expo-notifications` loads, and New release alerts use it. Build the dev client once with `eas build --platform android --profile development`, install the APK on the emulator or device, then open it while `expo start` is running. JS changes load from Metro; rebuild only when native dependencies change. Expo Go still works on iOS.
 
 **Simulators and emulators.** Xcode 27 replaced Simulator.app and the Window → Devices and Simulators menu with Device Hub. Open it with `open -a DeviceHub` and add simulators there, or with `xcrun simctl create`. For Android, create an emulator in Android Studio's Device Manager from an API 36 system image, the SDK this app compiles against. Keep SDK Build-Tools 36.0.0 installed: `eas build:run` uses its `aapt` to install APKs. The NDK and CMake are only needed for local native builds (`expo run:android`), not EAS cloud builds. Deleting a simulator or emulator deletes the dev client installed on it. Reinstall the last build with `eas build:run -p ios --latest` (or `-p android`).
+
+**iOS 27 scene life cycle.** Apps built with the iOS 27 SDK (Xcode 27, and EAS's `latest` image) only launch on iOS 27 if they use UIKit's scene life cycle. On SDK 57 that is opt-in, so `app.json` sets `ios.enableSceneSupport` in `expo-build-properties`. Remove that setting when upgrading to SDK 58, which uses scenes by default.
 
 ### Other commands
 
@@ -191,7 +193,7 @@ Premium is sold in the app through Apple and Google in-app purchases, wrapped by
 - **Identity:** the app logs in to RevenueCat with the Supabase user id (`src/lib/purchases.ts`, called from `AuthProvider`). That id is how the server finds the member.
 - **The database decides Premium.** The app never writes it. `revenuecat-webhook` (an Edge Function RevenueCat calls on every purchase event) and `revenuecat-sync` (which the app calls right after a purchase or restore) re-read the member from RevenueCat's REST API and write their `apple`, `google` or `test` row. The mapping rules live in `supabase/functions/_shared/revenuecat.ts`, tested by `npx deno test supabase/functions/_shared/revenuecat_test.ts`.
 - **Screen:** the Premium section on the Membership tab (`src/components/premium-plan.tsx`). It's hidden until this build has a RevenueCat key and an offering to sell.
-- **New native module:** after pulling this change, build a new development client (`eas build --profile development-simulator --platform ios`, or `npx expo run:ios`). The old one doesn't include RevenueCat. `plugins/with-pod-deployment-target.js` works around Xcode 27 rejecting RevenueCat's pods; remove it when upgrading to Expo SDK 57. Stay on `react-native-purchases` 10.x for now: 11.0.0 needs a `PurchasesHybridCommon` pod that RevenueCat couldn't publish during the CocoaPods trunk freeze, and RevenueCat recommends Expo apps keep 10.x until it's out.
+- **New native module:** after pulling this change, build a new development client (`eas build --profile development-simulator --platform ios`, or `npx expo run:ios`). The old one doesn't include RevenueCat. Stay on `react-native-purchases` 10.x for now: 11.0.0 needs a `PurchasesHybridCommon` pod that RevenueCat couldn't publish during the CocoaPods trunk freeze, and RevenueCat recommends Expo apps keep 10.x until it's out.
 
 ### Setup with the Test Store (development)
 
@@ -253,6 +255,6 @@ Route files use `export default` (an Expo Router requirement); other components 
 
 ## Notes
 
-- **Read the versioned docs** at <https://docs.expo.dev/versions/v56.0.0/> — Expo changes fast.
+- **Read the versioned docs** at <https://docs.expo.dev/versions/v57.0.0/> — Expo changes fast.
 - **NativeWind uses Tailwind v3**, not the v4 the web app uses. `className` works on React Native core components; third-party components (e.g. `expo-image`) need an explicit `style` or a `cssInterop` registration.
 - **A flat `node_modules` is required.** The root `pnpm-workspace.yaml` sets `nodeLinker: hoisted` and pins a single React version via `overrides`. Metro breaks under pnpm's default symlinked layout or with duplicate React copies.
