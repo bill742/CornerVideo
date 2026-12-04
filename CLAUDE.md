@@ -70,7 +70,7 @@ mirror it in their own setup).
 MovieWatchlist/
 ├── apps/
 │   ├── web/                  # Next.js 16 web app (@moviewatchlist/web)
-│   └── mobile/               # Expo SDK 56 app (@moviewatchlist/mobile)
+│   └── mobile/               # Expo SDK 57 app (@moviewatchlist/mobile)
 ├── packages/
 │   └── shared/              # @moviewatchlist/shared — TS types, constants, TMDB client
 ├── supabase/
@@ -83,8 +83,8 @@ MovieWatchlist/
 ```
 
 > **React Native needs a flat node_modules.** `pnpm-workspace.yaml` sets
-> `nodeLinker: hoisted` and pins `react`/`react-dom` to `19.2.3` (the Expo SDK 56 /
-> RN 0.85 tested version; web's `^19.0.0` is satisfied by it) via `overrides`, so the
+> `nodeLinker: hoisted` and pins `react`/`react-dom` to `19.2.3` (the Expo SDK 57 /
+> RN 0.86 tested version; web's `^19.0.0` is satisfied by it) via `overrides`, so the
 > hoisted layout has exactly one React. These live in the workspace file, not
 > `.npmrc` or `package.json#pnpm`, because pnpm 11 reads neither. Leave them in place —
 > Metro breaks under pnpm's default symlinked layout or with duplicate React copies.
@@ -134,8 +134,8 @@ Scoped to the mobile app:
 
 ## Mobile app (Expo)
 
-`apps/mobile` is an **Expo SDK 56** app (Expo Router, React 19.2, RN 0.85,
-TypeScript). Read the versioned docs at <https://docs.expo.dev/versions/v56.0.0/> —
+`apps/mobile` is an **Expo SDK 57** app (Expo Router, React 19.2, RN 0.86,
+TypeScript). Read the versioned docs at <https://docs.expo.dev/versions/v57.0.0/> —
 Expo changes fast. Key facts:
 
 - **Routing:** Expo Router with `src/app` as the route root. Signed-out people

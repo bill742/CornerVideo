@@ -2,7 +2,7 @@
   "expo": {
     "name": "Corner Video",
     "slug": "corner-video",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "cornervideo",
@@ -44,7 +44,15 @@
       "expo-font",
       "expo-image",
       "expo-web-browser",
-      "./plugins/with-pod-deployment-target"
+      "expo-status-bar",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
