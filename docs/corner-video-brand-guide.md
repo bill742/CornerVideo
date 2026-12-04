@@ -49,6 +49,7 @@ Use these terms for visible UI labels. Accessible names (`aria-label`, `accessib
 | Browse / discover | Browse the aisles | Section heading only; nav label stays "Browse" |
 | Genre | Section | e.g. "Horror section" |
 | Recommendations | Staff Picks | Reserved for the AI assistant once it ships |
+| Curated / editorial list | Clerk's Shelf | Hand-made themed lists in the store's voice, e.g. "Clerk's Shelf: Rainy Sunday rentals". Never "Staff Picks" |
 | Account / profile | Membership | "Your membership card" in profile; sign-up button stays "Create account" |
 | Search | Search | Unchanged |
 
