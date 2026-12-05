@@ -295,14 +295,13 @@ prices, and nothing links to `/pricing`.
 
 - `docs/corner-video-brand-guide.md`: ✅ landing page vs Browse (`/movies`,
   `/tv`), free-tier copy and waitlist consent wording. ✅ "Clerk's Shelf"
-  for the themed lists (Dec 4). Still open: its JSON-LD example says
-  `"operatingSystem": "Web, iOS, Android"` while the site uses `"Web"` until the
-  apps ship.
+  for the themed lists (Dec 4). ✅ JSON-LD example matches the site
+  (`"operatingSystem": "Web"` until the apps ship).
 - `CLAUDE.md`: ✅ new routes, migration 005 tables and the `join_waitlist` rule
   (no direct table writes), attribution cookie, pending-add flow.
 - `PLAN.md`: ✅ privacy-policy blocker in Phase 4 step 2 ("The privacy policy
-  page exists on web"). Still open: a "Launch readiness (before Phase 3 step 7)"
-  section pointing here.
+  page exists on web") and a "Launch readiness (before Phase 3 step 7)" section
+  pointing here (Dec 4).
 - ✅ Tick boxes in `docs/cornervideo-marketing-plan.md` Phase 1 (Dec 4).
 
 ## Explicitly out of scope for Phase 1
