@@ -1,61 +1,59 @@
 import { expect, test } from "@playwright/test";
 
-// The browser projects reuse the session written by auth.setup.ts, which means
-// none of them ever exercise signing in. Start from a clean context so this
-// spec drives the real flow.
+import { sessionCookies } from "./helpers/session";
+
+// The browser projects reuse the session written by auth.setup.ts. Start from
+// a clean context so each test makes its own.
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe("Sign in", () => {
   test("Header shows the account menu without a further navigation", async ({
+    baseURL,
     page,
   }, testInfo) => {
-    // One project only. This drives a real sign-in against the same account the
-    // other specs share, and running it per browser destabilised them — a full
+    // One project only. This signs in to the same account the other specs
+    // share, and running it per browser destabilised them — a full
     // suite went from 84 passing to one watchlist failure per run, in a
     // different test each time. The behaviour under test is client-side state,
     // not anything browser-specific, so a second and third sign-in buys
     // coverage that is not worth what it costs the rest of the run.
     test.skip(
       testInfo.project.name !== "chromium",
-      "drives a real sign-in against the shared account"
+      "signs in to the shared account"
     );
 
-    const email = process.env.E2E_EMAIL;
-    const password = process.env.E2E_PASSWORD;
-
-    expect(
-      email,
-      "E2E_EMAIL is not set — add it to apps/web/.env (or repository secrets in CI)"
-    ).toBeTruthy();
-    expect(
-      password,
-      "E2E_PASSWORD is not set — add it to apps/web/.env (or repository secrets in CI)"
-    ).toBeTruthy();
-
+    // Signed out, on the sign-in page.
     await page.goto("/login");
-    await page.getByLabel("Email").fill(email!);
-    await page.getByLabel("Password").fill(password!);
-    await page.getByRole("button", { name: "Sign in" }).click();
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
 
-    // A failed sign-in re-renders /login with an error rather than redirecting.
-    await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+    // What the sign-in server action does, minus the form: the session
+    // cookie appears without supabase-js in this tab taking part, then a
+    // navigation that keeps the root layout mounted. The form itself can't be
+    // driven once CAPTCHA protection is on (see helpers/session.ts).
+    await page.context().addCookies(await sessionCookies(baseURL!));
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    await page.waitForURL(/\/forgot-password$/);
 
     // The regression: signing in is a server action, so supabase-js in this tab
     // never sees it, and the header — which lives in the root layout and
     // survives the redirect without remounting — kept offering "Sign in" to
     // someone already signed in. Detail pages looked right only because their
-    // buttons mount fresh. Asserting here, with no navigation in between, is
-    // the whole point of the test.
-    await expect(page.getByRole("button", { name: "User menu" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+    // buttons mount fresh. Asserting here, with no further navigation, is the
+    // whole point of the test.
+    await expect(
+      header.getByRole("button", { name: "User menu" })
+    ).toBeVisible();
+    await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
   });
 
   test("Signing out clears the header without re-rendering the layout", async ({
+    baseURL,
     page,
   }, testInfo) => {
     test.skip(
       testInfo.project.name !== "chromium",
-      "drives a real sign-in against the shared account"
+      "signs in to the shared account"
     );
     // React strips this warning from production builds, and CI serves one, so
     // the assertion below would pass there whether or not the bug was present.
@@ -64,9 +62,6 @@ test.describe("Sign in", () => {
       !!process.env.CI,
       "the warning only exists in development builds of React"
     );
-
-    const email = process.env.E2E_EMAIL;
-    const password = process.env.E2E_PASSWORD;
 
     // Only React's own warnings matter here; a failed TMDB image or an
     // extension writing to the console should not fail the run.
@@ -77,11 +72,9 @@ test.describe("Sign in", () => {
       }
     });
 
-    await page.goto("/login");
-    await page.getByLabel("Email").fill(email!);
-    await page.getByLabel("Password").fill(password!);
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+    // A session of its own, so signing out leaves the shared one alone.
+    await page.context().addCookies(await sessionCookies(baseURL!));
+    await page.goto("/movies");
 
     await page.getByRole("button", { name: "User menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();

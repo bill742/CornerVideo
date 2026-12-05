@@ -138,7 +138,7 @@ Once CAPTCHA protection is on in Supabase, **every** password sign-in, sign-up a
 3. **Ship it:** the web deploy, and app builds with the widget in members' hands.
 4. **Then Supabase → Authentication → Attack Protection:** enable CAPTCHA protection, provider Turnstile, with the widget's **secret** key.
 
-Before step 4, the Playwright suite needs a plan. It signs in to the real Supabase project with the test key, whose tokens a real secret rejects, so `auth.setup.ts` and every spec that signs in would fail once protection is on.
+Playwright doesn't sign in through the form, since a real secret refuses the test key's tokens. `tests/helpers/session.ts` signs the E2E account in through the admin API instead (a magic link spent with `verifyOtp`, which CAPTCHA protection doesn't cover), so the suite needs `E2E_EMAIL` and `E2E_SUPABASE_SECRET_KEY`. Make that a Supabase secret key used only by the tests (Project Settings → API Keys → new secret key, named e.g. `e2e`), so it can be revoked on its own. It has full access to the project: keep it in `.env` and the repository secrets, nowhere else. Once protection is on, the specs that submit a password form expect `CAPTCHA_FAILED_MESSAGE`, as long as the app was built with a test key; with a real key in `.env` they're skipped.
 
 A rejected token shows `CAPTCHA_FAILED_MESSAGE` (`packages/shared/src/captcha.ts`). Supabase reports it as error code `captcha_failed`. OAuth, Sign in with Apple and the emailed confirmation and reset links don't need a token.
 

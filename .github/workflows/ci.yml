@@ -135,10 +135,12 @@ jobs:
       - name: Run Playwright tests
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-          # Sign-in for the protected-route specs. Secrets, not variables:
-          # variables are readable by anyone with repo access and appear in logs.
+          # Sign-in for the protected-route specs, through the admin API
+          # (tests/helpers/session.ts) since the form needs a CAPTCHA token.
+          # Secrets, not variables: variables are readable by anyone with repo
+          # access and appear in logs.
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
-          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+          E2E_SUPABASE_SECRET_KEY: ${{ secrets.E2E_SUPABASE_SECRET_KEY }}
         run: pnpm exec playwright test
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
