@@ -40,17 +40,18 @@ Copy [`.env.example`](.env.example) to `.env` in this directory and fill it in:
 cp .env.example .env
 ```
 
-| Variable                        | Purpose                                                                      |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| `TMDB_API_KEY`                  | TMDB read access token. **Server-only**                                      |
-| `NEXT_PUBLIC_API_URL`           | TMDB API base URL                                                            |
-| `NEXT_PUBLIC_API_IMAGE_PATH`    | TMDB image CDN base                                                          |
-| `NEXT_PUBLIC_SITE_URL`          | Absolute site URL, used for `metadataBase` and canonicals. No trailing slash |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project URL                                                         |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key                                                            |
-| `STRIPE_SECRET_KEY`             | Stripe secret key. **Server-only**; optional — unset hides Premium section   |
-| `STRIPE_PRICE_MONTHLY`          | Stripe price ID for monthly Premium                                          |
-| `STRIPE_PRICE_ANNUAL`           | Stripe price ID for annual Premium                                           |
+| Variable                         | Purpose                                                                                |
+| -------------------------------- | -------------------------------------------------------------------------------------- |
+| `TMDB_API_KEY`                   | TMDB read access token. **Server-only**                                                |
+| `NEXT_PUBLIC_API_URL`            | TMDB API base URL                                                                      |
+| `NEXT_PUBLIC_API_IMAGE_PATH`     | TMDB image CDN base                                                                    |
+| `NEXT_PUBLIC_SITE_URL`           | Absolute site URL, used for `metadataBase` and canonicals. No trailing slash           |
+| `NEXT_PUBLIC_SUPABASE_URL`       | Supabase project URL                                                                   |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Supabase anon key                                                                      |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key; optional — unset shows no widget (see "Bot protection") |
+| `STRIPE_SECRET_KEY`              | Stripe secret key. **Server-only**; optional — unset hides Premium section             |
+| `STRIPE_PRICE_MONTHLY`           | Stripe price ID for monthly Premium                                                    |
+| `STRIPE_PRICE_ANNUAL`            | Stripe price ID for annual Premium                                                     |
 
 A free TMDB read access token comes from [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api). Use the long **API Read Access Token**, not the short v3 API key — it is sent as a bearer token. Store it on its own: the `Bearer ` prefix is added in code.
 
@@ -125,6 +126,21 @@ One-time Supabase setup (dashboard → Authentication):
    The default template's link logs the member in through the URL fragment instead, which this app can't read.
 
 3. **URL Configuration → Site URL** must be `https://cornervideo.app`. Reset links from local development therefore open production, which works because both use the same Supabase project.
+
+### Bot protection (Turnstile)
+
+Sign-up, sign-in, "Forgot password?" and change password (Membership) carry a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) widget, in both apps, and pass its token to Supabase as `captchaToken`. Supabase checks the token itself (Authentication → Attack Protection), so there's no server code of ours. The widget stays invisible unless Cloudflare wants the visitor to tick a box. Web: `TurnstileField` (`src/components/auth/turnstile-field.tsx`) inside each form, read by the server actions through `captchaTokenFrom()`. Mobile: `useTurnstile()` (mobile README).
+
+Once CAPTCHA protection is on in Supabase, **every** password sign-in, sign-up and reset request without a valid token fails, including from app builds that predate this. So the order is:
+
+1. **Cloudflare → Turnstile:** add a widget (Managed) with hostnames `cornervideo.app` and `localhost`. The mobile WebView reports `cornervideo.app` too.
+2. **Site key, everywhere it's read:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY` as a Cloudflare _build_ variable for the Worker (then redeploy), and `EXPO_PUBLIC_TURNSTILE_SITE_KEY` in the EAS `preview` and `production` environments. Local `.env` files and CI use Cloudflare's always-passing test key, `1x00000000000000000000AA`.
+3. **Ship it:** the web deploy, and app builds with the widget in members' hands.
+4. **Then Supabase → Authentication → Attack Protection:** enable CAPTCHA protection, provider Turnstile, with the widget's **secret** key.
+
+Before step 4, the Playwright suite needs a plan. It signs in to the real Supabase project with the test key, whose tokens a real secret rejects, so `auth.setup.ts` and every spec that signs in would fail once protection is on.
+
+A rejected token shows `CAPTCHA_FAILED_MESSAGE` (`packages/shared/src/captcha.ts`). Supabase reports it as error code `captcha_failed`. OAuth, Sign in with Apple and the emailed confirmation and reset links don't need a token.
 
 ### Run the development server
 

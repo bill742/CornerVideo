@@ -12,12 +12,14 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { PasswordField } from "@/components/password-field";
+import { useTurnstile } from "@/components/turnstile";
 import { useAuth } from "@/lib/auth-context";
 import { useBrand } from "@/lib/theme";
 
 export default function LoginScreen() {
   const { colors } = useBrand();
   const { signIn } = useAuth();
+  const captcha = useTurnstile("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +29,7 @@ export default function LoginScreen() {
     setError(null);
     setSubmitting(true);
     try {
-      await signIn(email.trim(), password);
+      await signIn(email.trim(), password, captcha.consume());
       // Redirect is handled by the root navigator on session change.
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to sign in");
@@ -70,6 +72,8 @@ export default function LoginScreen() {
             </Text>
           </Link>
         </View>
+
+        {captcha.element}
 
         {error ? (
           <Text className="mb-2 text-sm text-primary">{error}</Text>

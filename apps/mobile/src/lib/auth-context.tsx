@@ -5,7 +5,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Session } from "@supabase/supabase-js";
+import type { AuthError, Session } from "@supabase/supabase-js";
+import { CAPTCHA_FAILED_MESSAGE, isCaptchaError } from "@moviewatchlist/shared";
 
 import { clearRegionCache } from "./profile";
 import { identifyPurchaser } from "./purchases";
@@ -25,9 +26,18 @@ interface AuthContextValue {
    * Emails a password reset link. Resolves the same way whether or not the
    * email has an account; throws only for errors such as rate limiting.
    */
-  requestPasswordReset: (email: string) => Promise<void>;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
+  requestPasswordReset: (email: string, captchaToken?: string) => Promise<void>;
+  /** captchaToken: from useTurnstile, needed once CAPTCHA protection is on. */
+  signIn: (
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ) => Promise<void>;
+  signUp: (
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ) => Promise<void>;
   /** Signs out on this device only. */
   signOut: () => Promise<void>;
   /**
@@ -40,7 +50,11 @@ interface AuthContextValue {
    * account's other sessions. Throws WrongPasswordError for a bad current
    * password, or Supabase's error (e.g. a too-weak new password).
    */
-  changePassword: (current: string, next: string) => Promise<void>;
+  changePassword: (
+    current: string,
+    next: string,
+    captchaToken?: string,
+  ) => Promise<void>;
   /**
    * Permanently deletes the member's account through the delete-account Edge
    * Function, then signs out on this device. Throws if the server refuses.
@@ -54,6 +68,11 @@ class WrongPasswordError extends Error {
     super("Your current password is incorrect.");
     this.name = "WrongPasswordError";
   }
+}
+
+/** Swaps Supabase's CAPTCHA rejection for words a member can act on. */
+function withCaptchaMessage(error: AuthError): Error {
+  return isCaptchaError(error) ? new Error(CAPTCHA_FAILED_MESSAGE) : error;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -87,11 +106,15 @@ function AuthProvider({ children }: { children: ReactNode }) {
     );
   }, [initializing, userId]);
 
-  async function requestPasswordReset(email: string) {
+  async function requestPasswordReset(email: string, captchaToken?: string) {
     // The link opens the web app's /reset-password page (set by the Supabase
     // "Reset password" email template), so mobile needs no deep link; the
     // member sets the new password there and signs in here with it.
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      captchaToken,
+    });
+    // Says nothing about the address, and "sent" would be untrue.
+    if (error && isCaptchaError(error)) throw withCaptchaMessage(error);
     if (error?.status === 429) {
       throw new Error(
         "Too many reset requests. Wait a few minutes and try again.",
@@ -100,17 +123,30 @@ function AuthProvider({ children }: { children: ReactNode }) {
     if (error) console.warn("resetPasswordForEmail failed:", error.message);
   }
 
-  async function signIn(email: string, password: string) {
+  async function signIn(
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ) {
     const { error } = await supabase.auth.signInWithPassword({
       email,
+      options: { captchaToken },
       password,
     });
-    if (error) throw error;
+    if (error) throw withCaptchaMessage(error);
   }
 
-  async function signUp(email: string, password: string) {
-    const { error } = await supabase.auth.signUp({ email, password });
-    if (error) throw error;
+  async function signUp(
+    email: string,
+    password: string,
+    captchaToken?: string,
+  ) {
+    const { error } = await supabase.auth.signUp({
+      email,
+      options: { captchaToken },
+      password,
+    });
+    if (error) throw withCaptchaMessage(error);
   }
 
   /** Otherwise the next account to sign in on this device inherits these. */
@@ -138,7 +174,11 @@ function AuthProvider({ children }: { children: ReactNode }) {
     await clearDeviceState();
   }
 
-  async function changePassword(current: string, next: string) {
+  async function changePassword(
+    current: string,
+    next: string,
+    captchaToken?: string,
+  ) {
     const email = session?.user.email;
     if (!email) throw new WrongPasswordError();
 
@@ -147,9 +187,11 @@ function AuthProvider({ children }: { children: ReactNode }) {
     // session, which survives the sign-out of the others below.
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email,
+      options: { captchaToken },
       password: current,
     });
     if (signInError) {
+      if (isCaptchaError(signInError)) throw withCaptchaMessage(signInError);
       if (signInError.status === 429) throw signInError;
       throw new WrongPasswordError();
     }

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@eslint/compat": "^2.1.0",
+    "@marsidev/react-turnstile": "^1.6.4",
     "@moviewatchlist/shared": "workspace:*",
     "@opennextjs/cloudflare": "^1.20.2",
     "@radix-ui/react-dialog": "^1.1.15",

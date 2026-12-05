@@ -144,6 +144,9 @@ eas env:set --environment preview --environment production --visibility plaintex
 eas env:set --environment preview --environment production --visibility sensitive \
   --name EXPO_PUBLIC_SUPABASE_ANON_KEY \
   --value "$(grep '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' ../web/.env | cut -d= -f2- | tr -d '"')"
+# The real Turnstile site key from the Cloudflare dashboard (public, like the web's)
+eas env:set --environment preview --environment production --visibility plaintext \
+  --name EXPO_PUBLIC_TURNSTILE_SITE_KEY --value YOUR_TURNSTILE_SITE_KEY
 ```
 
 Run these from `apps/mobile`. Then check them with `eas env:list --environment production`.
@@ -185,6 +188,14 @@ eas update --channel production --environment production --message "Fix shelf so
 Try a change on `preview` before `production`: a production update reaches every installed TestFlight and store build at once.
 
 An update only reaches builds with the same **runtime version**. The policy is `appVersion`, so the runtime version is `expo.version` in `app.json` (`1.0.0`). Anything native still needs a new build: a new native module or config plugin, a permission, the icon or splash screen, other `app.json` native settings, or an Expo SDK upgrade. **Bump `expo.version` with any such change**, before building, so updates for the new code never reach old builds that can't run it.
+
+## Bot protection (Turnstile)
+
+Sign-in, sign-up, forgot password and change password show Cloudflare Turnstile through `useTurnstile(action)` (`src/components/turnstile.tsx`). Render its `element` on the screen and pass `consume()` to the auth call; `auth-context.tsx` hands it to Supabase as `captchaToken`. Each token works once, so `consume()` also starts a fresh one for the next attempt.
+
+Turnstile has no native SDK, so the widget runs in a `react-native-webview` page loaded with `https://cornervideo.app` as its base URL. That's the hostname Turnstile checks against the widget's allowed list. The WebView stays collapsed until Cloudflare asks for a tick.
+
+`EXPO_PUBLIC_TURNSTILE_SITE_KEY` turns it on. Leave it unset and there's no widget. Use Cloudflare's test keys in `.env`: `1x00000000000000000000AA` always passes invisibly, and `3x00000000000000000000FF` always shows the checkbox. Rollout order, and when to switch on enforcement in Supabase, are in the web README → "Bot protection (Turnstile)". App builds without the widget stop being able to sign in once enforcement is on.
 
 ## In-app purchases (RevenueCat)
 

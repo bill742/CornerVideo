@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { FREE_WATCHLIST_LIMIT } from "@moviewatchlist/shared";
 
 import { PasswordField } from "@/components/password-field";
+import { useTurnstile } from "@/components/turnstile";
 import { useAuth } from "@/lib/auth-context";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/legal";
 import { useBrand } from "@/lib/theme";
@@ -21,6 +22,7 @@ import { useBrand } from "@/lib/theme";
 export default function SignupScreen() {
   const { colors } = useBrand();
   const { signUp } = useAuth();
+  const captcha = useTurnstile("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export default function SignupScreen() {
     setMessage(null);
     setSubmitting(true);
     try {
-      await signUp(email.trim(), password);
+      await signUp(email.trim(), password, captcha.consume());
       // If email confirmation is enabled there's no session yet; otherwise the
       // root navigator redirects on the new session.
       // Supabase reports success without sending anything when the email
@@ -79,6 +81,8 @@ export default function SignupScreen() {
           onChangeText={setPassword}
           value={password}
         />
+
+        {captcha.element}
 
         {error ? (
           <Text className="mb-2 text-sm text-primary">{error}</Text>

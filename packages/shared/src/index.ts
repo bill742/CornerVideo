@@ -1,6 +1,7 @@
 export * from "./attribution";
 export * from "./brand";
 export * from "./browse-preferences";
+export * from "./captcha";
 export * from "./landing";
 export * from "./premium";
 export * from "./tmdb/client";

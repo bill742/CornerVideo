@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import { PasswordInput } from "@/components/auth/password-input";
+import { TurnstileField } from "@/components/auth/turnstile-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
@@ -84,6 +85,7 @@ function ChangePasswordForm() {
           required
         />
       </div>
+      <TurnstileField action="change_password" />
       <Button disabled={pending} type="submit">
         {pending ? "Changing password…" : "Change password"}
       </Button>
