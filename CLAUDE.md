@@ -21,8 +21,8 @@ Build and EAS Update are configured (item 7: `apps/mobile/eas.json`, bundle ID/p
 `app.cornervideo`); the first TestFlight/Play internal builds are still
 outstanding — see the mobile README's "Builds and releases" section. **Phase 4 (payments) has
 started**: web Stripe billing and mobile RevenueCat purchases are built and
-run in test mode (see "Billing" below); live keys wait on the Workers Paid
-upgrade (PLAN.md Phase 4 step 5). **Phase 5** (Trakt sync, streaming
+run in test mode (see "Billing" below). The Worker is now on Workers Paid,
+so Stripe can go live (web README → "Going live"). **Phase 5** (Trakt sync, streaming
 availability, advanced filters, watch stats) is not started. Read `PLAN.md` for the roadmap, schema rationale, and
 the free/premium feature split.
 
@@ -320,9 +320,11 @@ and the premium rule are duplicated in that SQL: change them together.
   outside Turbo's lint/typecheck — check them with `npx deno check <file>` and
   test `_shared` with `npx deno test supabase/functions/_shared/`.
   Setup and deploy steps: `apps/web/README.md` → "Billing (Stripe)".
-- **Stay on test keys until the Worker is on Workers Paid** (PLAN.md Phase 4
-  step 5): a premium shelf breaks past ~45 titles on the free plan. The Worker
-  was 2.5 MiB gzipped of the free plan's 3 MiB after adding `stripe`.
+- **Live keys:** the Worker is on Workers Paid (Dec 2026), which unblocked
+  Stripe live mode. The switchover is `apps/web/README.md` → "Going live":
+  live product, portal and webhook, both apps' secrets together, then clear the
+  test-mode `subscriptions`/`stripe_customers` rows. Local `.env` stays on test
+  keys.
 
 ### Supabase clients
 
