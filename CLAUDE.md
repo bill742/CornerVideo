@@ -381,6 +381,15 @@ in `BrowsePreferencesProvider` (`src/lib/browse-preferences.tsx`, cached in
 AsyncStorage by `browse-preferences-store.ts`, like the theme). Anything new that lists both kinds should
 respect the hidden one.
 
+**Bot protection** (Cloudflare Turnstile through Supabase's CAPTCHA protection).
+Every `signUp`, `signInWithPassword` (including the current-password check in
+change password) and `resetPasswordForEmail`, in both apps, passes a
+`captchaToken`. Web: `TurnstileField` inside the form plus `captchaTokenFrom()` in
+the action. Mobile: `useTurnstile()`'s `consume()`. Map `isCaptchaError()` to
+`CAPTCHA_FAILED_MESSAGE` (`packages/shared/src/captcha.ts`). A new password
+sign-in, sign-up or reset call needs the same, or it fails once enforcement is on.
+Rollout order: web README → "Bot protection (Turnstile)".
+
 **Password reset** goes through the web app for both apps: `requestPasswordReset`
 and `resetPassword` in `src/app/auth/actions.ts`, pages `/forgot-password` and
 `/reset-password`. The Supabase "Reset password" email template must link to

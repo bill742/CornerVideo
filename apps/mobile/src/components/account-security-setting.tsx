@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 
 import { PasswordField } from "@/components/password-field";
+import { useTurnstile } from "@/components/turnstile";
 import { WrongPasswordError, useAuth } from "@/lib/auth-context";
 import { useBrand } from "@/lib/theme";
 
@@ -36,6 +37,8 @@ AccountSecuritySetting.displayName = "AccountSecuritySetting";
 function ChangePassword() {
   const { colors } = useBrand();
   const { changePassword } = useAuth();
+  // Only mounted while the form is open, so a closed form loads nothing.
+  const captcha = useTurnstile("change_password");
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -66,7 +69,7 @@ function ChangePassword() {
 
     setSaving(true);
     try {
-      await changePassword(current, next);
+      await changePassword(current, next, captcha.consume());
       setCurrent("");
       setNext("");
       setConfirm("");
@@ -135,6 +138,7 @@ function ChangePassword() {
         placeholder="Confirm new password"
         value={confirm}
       />
+      {captcha.element}
       {error ? (
         <Text
           accessibilityLiveRegion="polite"

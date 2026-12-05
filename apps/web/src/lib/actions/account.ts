@@ -1,6 +1,8 @@
 "use server";
 
+import { captchaTokenFrom } from "@/lib/captcha";
 import { createClient } from "@/lib/supabase/server";
+import { CAPTCHA_FAILED_MESSAGE, isCaptchaError } from "@/types";
 
 interface ChangePasswordState {
   error?: string;
@@ -41,9 +43,11 @@ async function changePassword(
 
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email: user.email,
+    options: { captchaToken: captchaTokenFrom(formData) },
     password: current,
   });
   if (signInError) {
+    if (isCaptchaError(signInError)) return { error: CAPTCHA_FAILED_MESSAGE };
     return {
       error:
         signInError.status === 429

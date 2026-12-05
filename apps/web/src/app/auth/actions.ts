@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 import { readAttribution } from "@/lib/attribution";
 import { syncPreferenceCookies } from "@/lib/browse-preferences";
 import { startPagePath } from "@/lib/browse-preferences-cookies";
+import { captchaTokenFrom } from "@/lib/captcha";
 import { safeNextPath } from "@/lib/safe-next-path";
 import { createClient } from "@/lib/supabase/server";
-import { isHeardFrom } from "@/types";
+import { CAPTCHA_FAILED_MESSAGE, isCaptchaError, isHeardFrom } from "@/types";
 
 export async function login(formData: FormData) {
   const supabase = await createClient();
@@ -21,12 +22,16 @@ export async function login(formData: FormData) {
 
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
+    options: { captchaToken: captchaTokenFrom(formData) },
     password,
   });
 
   if (error) {
     const nextQuery = next ? `&next=${encodeURIComponent(next)}` : "";
-    redirect(`/login?error=${encodeURIComponent(error.message)}${nextQuery}`);
+    const message = isCaptchaError(error)
+      ? CAPTCHA_FAILED_MESSAGE
+      : error.message;
+    redirect(`/login?error=${encodeURIComponent(message)}${nextQuery}`);
   }
 
   const preferences = await syncPreferenceCookies(supabase, data.user.id);
@@ -57,6 +62,7 @@ export async function signup(formData: FormData) {
   const { error } = await supabase.auth.signUp({
     email,
     options: {
+      captchaToken: captchaTokenFrom(formData),
       // handle_new_user (migration 005) copies these onto the new profile,
       // cleaning each one, so nothing here needs to be trusted.
       data: {
@@ -70,7 +76,10 @@ export async function signup(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/signup?error=${encodeURIComponent(error.message)}${nextQuery}`);
+    const message = isCaptchaError(error)
+      ? CAPTCHA_FAILED_MESSAGE
+      : error.message;
+    redirect(`/signup?error=${encodeURIComponent(message)}${nextQuery}`);
   }
 
   // Supabase reports success without sending anything when the email is
@@ -98,8 +107,18 @@ export async function requestPasswordReset(formData: FormData) {
   const email = (formData.get("email") as string).trim();
 
   // No redirectTo: the email template builds the link from the Site URL.
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    captchaToken: captchaTokenFrom(formData),
+  });
 
+  // Like rate limiting, a rejected token says nothing about the address, and
+  // reporting "sent" would leave the member waiting for an email that's not
+  // coming.
+  if (isCaptchaError(error)) {
+    redirect(
+      `/forgot-password?error=${encodeURIComponent(CAPTCHA_FAILED_MESSAGE)}`
+    );
+  }
   if (error?.status === 429) {
     redirect(
       `/forgot-password?error=${encodeURIComponent(

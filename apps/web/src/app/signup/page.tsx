@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 
 import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { PasswordInput } from "@/components/auth/password-input";
+import { TurnstileField } from "@/components/auth/turnstile-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -146,6 +147,7 @@ export default async function SignupPage({ searchParams }: Props) {
               {APP_NEWS_CONSENT_TEXT}
             </Label>
           </div>
+          <TurnstileField action="signup" />
           <Button className="w-full" type="submit">
             Create account
           </Button>

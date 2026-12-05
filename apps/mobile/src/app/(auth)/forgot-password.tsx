@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useTurnstile } from "@/components/turnstile";
 import { useAuth } from "@/lib/auth-context";
 import { useBrand } from "@/lib/theme";
 
@@ -22,6 +23,7 @@ import { useBrand } from "@/lib/theme";
 export default function ForgotPasswordScreen() {
   const { colors } = useBrand();
   const { requestPasswordReset } = useAuth();
+  const captcha = useTurnstile("password_reset");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -35,7 +37,7 @@ export default function ForgotPasswordScreen() {
     }
     setSubmitting(true);
     try {
-      await requestPasswordReset(email.trim());
+      await requestPasswordReset(email.trim(), captcha.consume());
       setSent(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to send the email.");
@@ -81,6 +83,8 @@ export default function ForgotPasswordScreen() {
               returnKeyType="send"
               value={email}
             />
+
+            {captcha.element}
 
             {error ? (
               <Text

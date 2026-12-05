@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { TurnstileField } from "@/components/auth/turnstile-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,6 +65,7 @@ export default async function ForgotPasswordPage({ searchParams }: Props) {
                 type="email"
               />
             </div>
+            <TurnstileField action="password_reset" />
             <Button className="w-full" type="submit">
               Send reset link
             </Button>
