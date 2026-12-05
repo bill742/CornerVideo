@@ -495,7 +495,9 @@ order rather than hand-arranging.
 Playwright E2E + accessibility specs live in `apps/web/tests/` (`*.spec.ts`, including
 `*-metadata-accessibility.spec.ts` that assert metadata and run axe checks). The config
 auto-starts the dev server (`reuseExistingServer` locally) and runs Chromium, Firefox,
-and WebKit. Add tests for new routes covering rendering, navigation, metadata, and a11y.
+and WebKit. Specs sign in with `sessionCookies()` (`tests/helpers/session.ts`,
+admin-API magic link, needs `E2E_SUPABASE_SECRET_KEY`), never through `/login`: the form needs a
+Turnstile token once Supabase's CAPTCHA protection is on. Add tests for new routes covering rendering, navigation, metadata, and a11y.
 
 ## CI
 

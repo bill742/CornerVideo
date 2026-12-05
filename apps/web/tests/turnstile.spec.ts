@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { CAPTCHA_FIELD } from "@moviewatchlist/shared";
+import { CAPTCHA_FAILED_MESSAGE, CAPTCHA_FIELD } from "@moviewatchlist/shared";
 import { expect, test } from "@playwright/test";
 
+import { captchaEnforced, usesTestSiteKey } from "./helpers/session";
 import { switchToDarkMode } from "./helpers/theme";
 
 // The auth forms are for signed-out visitors.
@@ -35,6 +36,33 @@ test.describe("Turnstile", () => {
       );
     });
   }
+
+  test("Sign-in says so when Supabase refuses the token", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "one browser is enough");
+    test.skip(
+      !(await captchaEnforced()),
+      "CAPTCHA protection is off in Supabase"
+    );
+    test.skip(
+      !usesTestSiteKey(),
+      "needs a test key, whose tokens a real secret always refuses"
+    );
+
+    await page.goto("/login");
+    await expect(page.locator(`input[name="${CAPTCHA_FIELD}"]`)).toHaveValue(
+      /.+/,
+      { timeout: 15_000 }
+    );
+    // An address that can't exist: Supabase checks the token before the
+    // credentials, so no account is involved.
+    await page.getByLabel("Email").fill("captcha-check@example.invalid");
+    await page.getByLabel("Password").fill("not-a-password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    await expect(page.getByText(CAPTCHA_FAILED_MESSAGE)).toBeVisible();
+  });
 
   test("The widget adds no accessibility issues", async ({ page }) => {
     const token = page.locator(`input[name="${CAPTCHA_FIELD}"]`);

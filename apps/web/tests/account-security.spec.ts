@@ -1,4 +1,7 @@
+import { CAPTCHA_FAILED_MESSAGE } from "@moviewatchlist/shared";
 import { type Page, expect, test } from "@playwright/test";
+
+import { captchaEnforced, usesTestSiteKey } from "./helpers/session";
 
 /**
  * The browser projects share one E2E account, so nothing here may really
@@ -45,6 +48,16 @@ test.describe("Sign-in and security", () => {
   });
 
   test("refuses a wrong current password", async ({ page }) => {
+    // The current-password check is a password sign-in, so once CAPTCHA
+    // protection is on Supabase checks the Turnstile token first. A test
+    // key's token always fails there, which is worth checking in its own
+    // right; a real key's depends on Cloudflare's view of a headless browser.
+    const enforced = await captchaEnforced();
+    test.skip(
+      enforced && !usesTestSiteKey(),
+      "CAPTCHA protection is on and NEXT_PUBLIC_TURNSTILE_SITE_KEY isn't a test key"
+    );
+
     await page.goto("/membership");
     await fillPasswords(
       page,
@@ -52,7 +65,10 @@ test.describe("Sign-in and security", () => {
       "new-pass-123",
       "new-pass-123"
     );
-    await submitUntilAlert(page, "Your current password is incorrect.");
+    await submitUntilAlert(
+      page,
+      enforced ? CAPTCHA_FAILED_MESSAGE : "Your current password is incorrect."
+    );
     // Still signed in.
     await expect(
       page.getByRole("heading", { level: 1, name: "Membership" })
