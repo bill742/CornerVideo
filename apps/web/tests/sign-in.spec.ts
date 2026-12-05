@@ -7,6 +7,10 @@ import { sessionCookies } from "./helpers/session";
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe("Sign in", () => {
+  // Each test makes a magic link for the shared account, and a new link
+  // cancels the last one.
+  test.describe.configure({ mode: "serial" });
+
   test("Header shows the account menu without a further navigation", async ({
     baseURL,
     page,

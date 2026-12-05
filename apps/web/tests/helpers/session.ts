@@ -49,14 +49,6 @@ async function sessionCookies(baseURL: string): Promise<Cookie[]> {
   const admin = createClient(url, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { data: link, error: linkError } = await admin.auth.admin.generateLink({
-    email,
-    type: "magiclink",
-  });
-  if (linkError) {
-    throw new Error(`Couldn't create a sign-in link: ${linkError.message}`);
-  }
-
   // The same client the app's server code uses, so the cookies match what a
   // real sign-in writes: name, chunking and encoding.
   const written = new Map<string, Cookie>();
@@ -83,12 +75,25 @@ async function sessionCookies(baseURL: string): Promise<Cookie[]> {
     },
   });
 
-  const { error } = await supabase.auth.verifyOtp({
-    token_hash: link.properties.hashed_token,
-    type: "email",
-  });
-  if (error) {
-    throw new Error(`Couldn't sign in with the link: ${error.message}`);
+  // A user has one magic link at a time, so a link made by another worker in
+  // the meantime cancels this one. Ask again when that happens.
+  for (let attempt = 1; ; attempt++) {
+    const { data: link, error: linkError } =
+      await admin.auth.admin.generateLink({ email, type: "magiclink" });
+    if (linkError) {
+      throw new Error(`Couldn't create a sign-in link: ${linkError.message}`);
+    }
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash: link.properties.hashed_token,
+      type: "email",
+    });
+    if (!error) break;
+    if (attempt === 4 || error.code !== "otp_expired") {
+      throw new Error(`Couldn't sign in with the link: ${error.message}`);
+    }
+    await new Promise((resolve) =>
+      setTimeout(resolve, 250 + Math.random() * 750)
+    );
   }
 
   const cookies = [...written.values()].filter(({ value }) => value !== "");
