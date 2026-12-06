@@ -65,7 +65,7 @@ Supabase credentials are required: `src/middleware.ts` refreshes the session on 
 
 Premium is sold on the web through Stripe Checkout, and members manage it in the Stripe billing portal. The web app only _starts_ those sessions (`src/lib/actions/billing.ts`). The `subscriptions` row is written by the `stripe-webhook` Supabase Edge Function (`supabase/functions/stripe-webhook`), never by the app, so a member can't grant themselves premium.
 
-One-time setup, in **test mode** until the Worker moves to Workers Paid (PLAN.md Phase 4 step 5):
+One-time setup. Do it in test mode first; "Going live" below repeats the Stripe half in live mode:
 
 1. Apply `supabase/migrations/002_stripe_billing.sql` (SQL editor or `supabase db push`).
 2. In Stripe, create a **Premium** product with a monthly and an annual recurring price. Put both price IDs and the secret key in `.env`.
@@ -82,6 +82,32 @@ One-time setup, in **test mode** until the Worker moves to Workers Paid (PLAN.md
 6. Production Worker: `wrangler secret put` each of `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_ANNUAL` — secrets, not vars, for the reason in `wrangler.jsonc`.
 
 Locally, `stripe listen --forward-to https://<project-ref>.supabase.co/functions/v1/stripe-webhook` prints a `whsec_` to use instead, and test card `4242 4242 4242 4242` completes checkout.
+
+#### Going live
+
+Live mode was blocked on the Worker's free plan, where a Premium shelf broke past ~45 titles. The Worker is on Workers Paid now. Stripe keeps test and live data apart: products, prices, the portal settings, webhook endpoints and customers made in test mode don't exist in live mode. So the switch is the Stripe setup again, in live mode, plus clearing out the test rows:
+
+1. **Activate the Stripe account** for live payments (business details, payout bank account).
+2. **Product and prices:** on the test-mode Premium product, **Copy to live mode**. The prices come with it, but with new IDs. The 7-day trial is set by the app, not the price.
+3. **Customer portal:** set it up again in live mode, the same as step 3 above.
+4. **Webhook:** add the live endpoint, with the same URL and events as step 5 above. Its signing secret is new.
+5. **Secrets, switched together.** Until both are done, the web app and the webhook are talking to different modes:
+   - Supabase: `supabase secrets set STRIPE_SECRET_KEY=sk_live_... STRIPE_WEBHOOK_SECRET=whsec_...` (the live endpoint's secret). `delete-account` reads the same key.
+   - Worker: `wrangler secret put` each of `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_ANNUAL` with the live values. The price secrets are the price **IDs** (`price_...`, on the product page), not the amounts: an amount makes Stripe refuse the lookup, and the Membership page then hides Premium. Secrets take effect without a redeploy.
+6. **Clear the test-mode rows.** A test subscription still grants Premium until its period ends, and a test customer ID makes Checkout and the portal fail for that member, since live mode has no such customer. In the SQL editor, delete them after checking the counts match what you expect:
+
+   ```sql
+   select user_id, status, external_id from subscriptions where platform = 'stripe';
+   select user_id, customer_id from stripe_customers;
+
+   delete from subscriptions where platform = 'stripe' and external_id is not null;
+   delete from stripe_customers;
+   ```
+
+   Hand-granted rows (`external_id` null) stay. Run this only at the switch, while there are no live customers yet.
+7. **Check it** with a real card: subscribe, confirm the Membership page shows Premium (the webhook wrote the row), open the portal and cancel, then refund the charge in the Stripe dashboard.
+
+Keep `.env` on test keys for local development.
 
 ### Account deletion
 
