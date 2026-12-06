@@ -61,8 +61,9 @@ export async function generateMetadata({
  * Most titles shown per filmography section — three full shelves at desktop
  * width. Every card is server-rendered, and a prolific crew member (one
  * documentary producer has 500+ credits) rendered them all, which blew the
- * Worker's CPU limit and failed the page with `exceededCpu`. Capping keeps the
- * render cost flat no matter how long the career.
+ * free plan's CPU limit and failed the page with `exceededCpu`. Workers Paid
+ * would render it, but the cap still keeps the page and its cost flat no
+ * matter how long the career.
  */
 const SECTION_LIMIT = 18;
 

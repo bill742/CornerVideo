@@ -14,8 +14,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://cornervideo.app";
  *
  * AI training crawlers are shut out of the whole site by name. They send no
  * visitors back, and Meta's meta-externalagent kept walking the detail pages
- * despite the wildcard rule — on the Workers free plan each of those cold
- * renders blows the 10 ms CPU limit and 503s. A named group is the clearest
+ * despite the wildcard rule. On the Workers free plan each of those cold
+ * renders blew the 10 ms CPU limit and 503'd; on Workers Paid they succeed but
+ * are billed, with nothing in return. A named group is the clearest
  * opt-out, but robots.txt is advisory; a crawler that ignores it needs a WAF
  * rule. Search engines and link-preview fetchers (facebookexternalhit,
  * Twitterbot, Slackbot) are deliberately not listed.

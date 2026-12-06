@@ -24,8 +24,9 @@ const POSTER = { height: 750, size: "w500", width: 500 } as const;
  * Next merges `openGraph` shallowly, so everything the root layout sets
  * (siteName, url, type) is repeated here, or it would be dropped.
  *
- * Not a generated per-title image: rendering one on demand costs far more
- * than the free Workers plan's 10 ms of CPU. That waits for Workers Paid.
+ * Not a generated per-title image: rendering one on demand cost far more
+ * than the free Workers plan's 10 ms of CPU. Workers Paid allows it; it just
+ * hasn't been built.
  */
 function shareMetadata({
   backdropPath,

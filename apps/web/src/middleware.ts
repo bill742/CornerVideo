@@ -73,8 +73,8 @@ export async function middleware(request: NextRequest) {
   // The landing page is for people who don't know the app yet. Members go
   // straight to their start page (Membership → Preferences), read from a
   // cookie copy of the profile column. This is a routing hint, not an auth
-  // check, so it skips getUser() — no Supabase round trip, almost no CPU on
-  // the Workers free plan. A stale cookie just lands someone on a browse page
+  // check, so it skips getUser() — no Supabase round trip and almost no CPU
+  // (it was written for the Workers free plan's 10 ms). A stale cookie just lands someone on a browse page
   // signed out, or on /my-shelf, which sends them to sign in.
   if (request.nextUrl.pathname === "/") {
     if (!hasSessionCookie(request)) return NextResponse.next();
