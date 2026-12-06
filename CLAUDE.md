@@ -20,9 +20,9 @@ premium-gated release-day reminders as local notifications (item 6). EAS
 Build and EAS Update are configured (item 7: `apps/mobile/eas.json`, bundle ID/package
 `app.cornervideo`); the first TestFlight/Play internal builds are still
 outstanding — see the mobile README's "Builds and releases" section. **Phase 4 (payments) has
-started**: web Stripe billing and mobile RevenueCat purchases are built and
-run in test mode (see "Billing" below). The Worker is now on Workers Paid,
-so Stripe can go live (web README → "Going live"). **Phase 5** (Trakt sync, streaming
+started**: web Stripe billing is live (since Dec 6, 2026, after the Worker
+moved to Workers Paid); mobile RevenueCat purchases are built and still on the
+Test Store (see "Billing" below). **Phase 5** (Trakt sync, streaming
 availability, advanced filters, watch stats) is not started. Read `PLAN.md` for the roadmap, schema rationale, and
 the free/premium feature split.
 
@@ -320,11 +320,9 @@ and the premium rule are duplicated in that SQL: change them together.
   outside Turbo's lint/typecheck — check them with `npx deno check <file>` and
   test `_shared` with `npx deno test supabase/functions/_shared/`.
   Setup and deploy steps: `apps/web/README.md` → "Billing (Stripe)".
-- **Live keys:** the Worker is on Workers Paid (Dec 2026), which unblocked
-  Stripe live mode. The switchover is `apps/web/README.md` → "Going live":
-  live product, portal and webhook, both apps' secrets together, then clear the
-  test-mode `subscriptions`/`stripe_customers` rows. Local `.env` stays on test
-  keys.
+- **Stripe is in live mode** (Dec 6, 2026). How it was switched, for
+  reference or a rebuild: `apps/web/README.md` → "Going live". Local `.env`
+  stays on test keys. Premium is priced in USD on purpose.
 
 ### Supabase clients
 
@@ -404,8 +402,8 @@ layout) adds it once a session exists, wherever sign-in lands, and fires
 `SHELF_CHANGED_EVENT` so a mounted `AddToWatchlistButton` re-reads its state.
 localStorage, not `next`, carries it through email confirmation, which drops
 query parameters. Title pages build their link previews with `shareMetadata()`
-(`src/lib/share-metadata.ts`, TMDB backdrop or poster); no generated per-title
-image until Workers Paid.
+(`src/lib/share-metadata.ts`, TMDB backdrop or poster); a generated per-title
+image is possible on Workers Paid but not built.
 
 The database schema, RLS policies, and the `handle_new_user` trigger (auto-creates a
 `profiles` row per auth user) live in `supabase/migrations/`.

@@ -8,8 +8,8 @@ import {
   WatchlistView,
 } from "@/components/watchlist/watchlist-view";
 
-import { getShelfMovie } from "@/data/loaders";
-import { getShelfTVShow } from "@/data/tv-loaders";
+import { getMovie } from "@/data/loaders";
+import { getTVShow } from "@/data/tv-loaders";
 import { getWatchlistItems } from "@/lib/actions/watchlist";
 import { requireUser } from "@/lib/auth";
 import { readBrowsePreferences } from "@/lib/browse-preferences";
@@ -26,10 +26,11 @@ export const metadata: Metadata = {
  * shape. Entries whose lookup fails are dropped, so the rendered list and the
  * count above it always agree.
  *
- * The lookups skip Next's data cache (getShelfMovie/getShelfTVShow): cached,
- * each cost ~3 Cloudflare subrequests, and a full free shelf blew through the
- * free plan's 50, dropping titles. Uncached, 25 titles stay under it — a
- * larger premium shelf would not, which PLAN.md tracks.
+ * The lookups go through Next's data cache, shared with the detail pages, so
+ * a title anyone has opened lately costs no TMDB call. On Cloudflare each
+ * cached lookup is about three subrequests (cache match, fetch, cache put).
+ * The Workers free plan's 50 per request dropped titles past ~25, which is why
+ * these were once uncached; Workers Paid allows thousands.
  */
 async function resolveEntries(
   items: WatchlistItem[]
@@ -45,7 +46,7 @@ async function resolveEntries(
       };
 
       if (item.media_type === "tv") {
-        const show = await getShelfTVShow(id);
+        const show = await getTVShow(id);
 
         return show
           ? {
@@ -58,7 +59,7 @@ async function resolveEntries(
           : null;
       }
 
-      const movie = await getShelfMovie(id);
+      const movie = await getMovie(id);
 
       return movie
         ? {

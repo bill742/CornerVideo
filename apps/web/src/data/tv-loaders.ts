@@ -9,12 +9,7 @@ import {
   sortByFirstAirDate,
   upcomingTVSearchParams,
 } from "@/types";
-import {
-  fetchAPI,
-  fetchAPIList,
-  tmdbRequestOptions,
-  tmdbUncachedRequestOptions,
-} from "@/utils/fetch-apis";
+import { fetchAPI, fetchAPIList, tmdbRequestOptions } from "@/utils/fetch-apis";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -45,17 +40,6 @@ export const getTVShow = cache(async (id: string): Promise<TVShow | null> => {
   if (!BASE_URL) return null;
   return fetchAPI<TVShow>(`${BASE_URL}/tv/${id}?language=en-US`);
 });
-
-/** getTVShow without Next's data cache, for My Shelf. See getShelfMovie. */
-export const getShelfTVShow = cache(
-  async (id: string): Promise<TVShow | null> => {
-    if (!BASE_URL) return null;
-    return fetchAPI<TVShow>(
-      `${BASE_URL}/tv/${id}?language=en-US`,
-      tmdbUncachedRequestOptions()
-    );
-  }
-);
 
 export const getTVSeason = cache(
   async (showId: string, seasonNumber: string): Promise<TVSeason | null> => {

@@ -129,10 +129,11 @@ function WatchlistView({ entries, hidden }: Props) {
         <ul className="divide-border divide-y">
           {visible.map((entry) => (
             <li className="flex items-center gap-4 py-4" key={entry.id}>
-              {/* No prefetch: a full shelf prefetched every detail page at
-                  once, and each uncached render overran the Workers free
-                  plan's CPU limit. The detail pages' loading.tsx covers the
-                  wait on click. */}
+              {/* No prefetch: a shelf in view would prefetch every detail
+                  page at once, one Worker request each, on every visit. It
+                  first went in because those renders overran the free plan's
+                  CPU limit; on Workers Paid it's about request cost. The
+                  detail pages' loading.tsx covers the wait on click. */}
               <Link className="shrink-0" href={entry.href} prefetch={false}>
                 {entry.posterPath ? (
                   <Image
