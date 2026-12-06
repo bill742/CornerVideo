@@ -93,7 +93,7 @@ Live mode was blocked on the Worker's free plan, where a Premium shelf broke pas
 4. **Webhook:** add the live endpoint, with the same URL and events as step 5 above. Its signing secret is new.
 5. **Secrets, switched together.** Until both are done, the web app and the webhook are talking to different modes:
    - Supabase: `supabase secrets set STRIPE_SECRET_KEY=sk_live_... STRIPE_WEBHOOK_SECRET=whsec_...` (the live endpoint's secret). `delete-account` reads the same key.
-   - Worker: `wrangler secret put` each of `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_ANNUAL` with the live values. Secrets take effect without a redeploy.
+   - Worker: `wrangler secret put` each of `STRIPE_SECRET_KEY`, `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_ANNUAL` with the live values. The price secrets are the price **IDs** (`price_...`, on the product page), not the amounts: an amount makes Stripe refuse the lookup, and the Membership page then hides Premium. Secrets take effect without a redeploy.
 6. **Clear the test-mode rows.** A test subscription still grants Premium until its period ends, and a test customer ID makes Checkout and the portal fail for that member, since live mode has no such customer. In the SQL editor, delete them after checking the counts match what you expect:
 
    ```sql
