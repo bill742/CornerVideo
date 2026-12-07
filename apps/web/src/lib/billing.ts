@@ -65,12 +65,33 @@ export async function getMembership(
 
 export type PremiumPrices = Partial<Record<BillingInterval, string>>;
 
+export interface PremiumPrice {
+  /** In the currency's minor unit (cents), as Stripe stores it. */
+  amount: number;
+  /** ISO 4217, upper case ("USD"). */
+  currency: string;
+  /** Display form for en-CA ("US$4.99"). */
+  label: string;
+}
+
+export type PremiumPriceDetails = Partial<
+  Record<BillingInterval, PremiumPrice>
+>;
+
+/** A minor-unit amount as en-CA displays it: "US$4.99" for USD. */
+export function formatPrice(amount: number, currency: string): string {
+  return new Intl.NumberFormat("en-CA", {
+    currency,
+    style: "currency",
+  }).format(amount / 100);
+}
+
 /**
- * Display prices ("$4.99"), read from Stripe so changing a price there needs
- * no deploy. An interval whose price can't be read is left out; the page
- * offers only what it can price.
+ * Premium's prices, read from Stripe so changing a price there needs no
+ * deploy. An interval whose price can't be read is left out; pages offer
+ * only what they can price.
  */
-export async function getPremiumPrices(): Promise<PremiumPrices> {
+export async function getPremiumPriceDetails(): Promise<PremiumPriceDetails> {
   const stripe = getStripe();
   if (!stripe) return {};
 
@@ -82,11 +103,15 @@ export async function getPremiumPrices(): Promise<PremiumPrices> {
       try {
         const price = await stripe.prices.retrieve(id);
         if (price.unit_amount === null) return null;
-        const amount = new Intl.NumberFormat("en-CA", {
-          currency: price.currency,
-          style: "currency",
-        }).format(price.unit_amount / 100);
-        return [interval, amount] as const;
+        const currency = price.currency.toUpperCase();
+        return [
+          interval,
+          {
+            amount: price.unit_amount,
+            currency,
+            label: formatPrice(price.unit_amount, currency),
+          },
+        ] as const;
       } catch (err) {
         console.error(`Stripe price ${interval} failed:`, err);
         return null;
@@ -94,4 +119,12 @@ export async function getPremiumPrices(): Promise<PremiumPrices> {
     })
   );
   return Object.fromEntries(entries.filter((entry) => entry !== null));
+}
+
+/** Display prices only ("US$4.99"), for the Membership page's buttons. */
+export async function getPremiumPrices(): Promise<PremiumPrices> {
+  const details = await getPremiumPriceDetails();
+  return Object.fromEntries(
+    Object.entries(details).map(([interval, price]) => [interval, price.label])
+  );
 }

@@ -17,7 +17,7 @@ These change copy across several PRs, so settle them first.
 | # | Decision | Options | Recommendation | Blocks |
 | --- | --- | --- | --- | --- |
 | D1 | Free shelf cap | **Decided (Nov 5): keep 25 titles total.** Revisit after moving to Workers Paid (PLAN.md Phase 4 step 5) — the free plan's subrequest limit is what holds the shelf down, so raising the free cap comes with that upgrade | — | — |
-| D2 | Pricing page | **Decided (Nov 5): no `/pricing` until Premium launches with the apps.** Waitlist copy may promise a founding-member price, but names no figure — the TMDB licence reply could change the price | — | — |
+| D2 | Pricing page | **Decided (Nov 5): no `/pricing` until Premium launches with the apps.** Waitlist copy may promise a founding-member price, but names no figure — the TMDB licence reply could change the price. **Built Dec 6** once web Premium went live on Stripe, ahead of the apps | — | — |
 | D3 | About page | **Decided (Nov 5): no separate About page.** `/` becomes a landing page that explains the app (PR 4); browsing moves to `/movies` and `/tv`. A short "why I built this" note can sit at the bottom of the landing page if you want a person attached | — | — |
 | D4 | Contact address | **Decided (Nov 5): `hello@cornervideo.app`**, forwarded to your inbox by a Cloudflare Email Routing rule (created with `wrangler email routing rules create`). The catch-all also forwards there, so any @cornervideo.app address reaches you | — | — |
 | D5 | Tier names | Free/Premium · "Member"/"Gold Card" | Defer — not needed for Phase 1; decide with Premium launch | — |
@@ -261,19 +261,14 @@ The marketing plan's Phase 1 also lists About and Pricing pages. About is
 covered by the landing page (D3); Pricing waits for the Premium launch (D2).
 There is no PR 6.
 
-### Deferred to the Premium launch: `/pricing`
+### `/pricing` — built Dec 6, after Stripe went live
 
-Build it alongside the live Stripe keys and the app-store products:
-
-- Free vs Premium table from what's actually gated; prices read from Stripe;
-  annual shown as "2 months free" against monthly; the founding-member offer
-  while it runs. Plain copy — no jokes on payments.
-- Footer link, sitemap entry, and JSON-LD `offers` (brand guide: only once
-  pricing exists).
-- No link from the iOS app to this page (App Review steering rule).
-
-Until then, Terms (PR 2) describes Premium billing in general terms without
-prices, and nothing links to `/pricing`.
+Free vs Premium table from what's actually gated, prices read from Stripe per
+request, the yearly saving shown as an amount against twelve monthly payments
+(not "2 months free", which slightly overstates US$9.89), footer link,
+sitemap entry and JSON-LD `offers`. Plain copy. No founding-member offer is
+shown: none exists in Stripe yet. No link from the iOS app (App Review
+steering rule).
 
 ## Found while building PR 2
 

@@ -156,7 +156,7 @@ JSON-LD for the home page:
 }
 ```
 
-`operatingSystem` stays `"Web"` until the iOS and Android apps are in the stores, then becomes `"Web, iOS, Android"`. The `url` keeps the trailing slash so it matches the canonical and the sitemap. The live copy is in `apps/web/src/app/page.tsx`. Add `offers` and ratings only once pricing and store reviews exist; don't publish placeholder values.
+`operatingSystem` stays `"Web"` until the iOS and Android apps are in the stores, then becomes `"Web, iOS, Android"`. The `url` keeps the trailing slash so it matches the canonical and the sitemap. The live copy is in `apps/web/src/app/page.tsx`. The `/pricing` page (`apps/web/src/app/pricing/page.tsx`) repeats this object with `offers` for Free and each Premium price, read from Stripe so the figures are always the live ones. Add ratings only once store reviews exist; don't publish placeholder values.
 
 ## Visual direction
 
