@@ -70,13 +70,18 @@ for (const { heading, path } of PAGES) {
 }
 
 test.describe("Footer", () => {
-  test("links to Privacy, Terms and Contact", async ({ page }) => {
+  test("links to Pricing, Privacy, Terms and Contact", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("navigation", { name: "Footer" });
 
     await expect(footer.getByRole("link", { name: "Contact" })).toHaveAttribute(
       "href",
       `mailto:${BRAND.contactEmail}`
+    );
+
+    await expect(footer.getByRole("link", { name: "Pricing" })).toHaveAttribute(
+      "href",
+      "/pricing"
     );
 
     await footer.getByRole("link", { name: "Privacy" }).click();

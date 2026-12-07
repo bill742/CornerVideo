@@ -24,6 +24,11 @@ function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
       url: new URL(path, siteUrl).href,
     })),
+    {
+      changeFrequency: "monthly",
+      priority: 0.5,
+      url: new URL("/pricing", siteUrl).href,
+    },
     ...["/privacy", "/terms"].map((path) => ({
       changeFrequency: "yearly" as const,
       priority: 0.3,

@@ -18,6 +18,11 @@ function Footer() {
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
               <li>
+                <Link className={LINK_CLASS} href="/pricing">
+                  Pricing
+                </Link>
+              </li>
+              <li>
                 <Link className={LINK_CLASS} href="/privacy">
                   Privacy
                 </Link>
