@@ -16,7 +16,7 @@ export default function TermsPage() {
   const email = BRAND.contactEmail;
 
   return (
-    <LegalDocument title="Terms of Service" updated="November 5, 2026">
+    <LegalDocument title="Terms of Service" updated="December 6, 2026">
       <p>
         These terms are an agreement between you and 742 Studios, the business
         name of Bill Dean, a sole proprietor in Ontario, Canada (“we” or “us”).
@@ -56,11 +56,11 @@ export default function TermsPage() {
 
       <h2>Free accounts and Premium</h2>
       <p>
-        A free account keeps up to {FREE_WATCHLIST_LIMIT} titles on your shelf.
-        Premium is an optional paid subscription that removes that limit and
-        adds features described where you buy it. We may change what each plan
-        includes; if we take away a Premium feature you’re paying for, we’ll
-        tell you first.
+        A free account can add up to {FREE_WATCHLIST_LIMIT} titles to your
+        shelf. Premium is an optional paid subscription that removes that limit
+        and adds features described where you buy it. We may change what each
+        plan includes; if we take away a Premium feature you’re paying for,
+        we’ll tell you first.
       </p>
 
       <h3>Billing and renewal</h3>
