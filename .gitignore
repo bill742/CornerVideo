@@ -75,3 +75,9 @@ playwright/.auth/
 # of apps/mobile. The real ones live in apps/mobile/.
 /app.json
 /eas.json
+
+# Directory for storing mobile builds
+mobile_builds/*
+
+# Docs
+docs/TMDB-email.md
