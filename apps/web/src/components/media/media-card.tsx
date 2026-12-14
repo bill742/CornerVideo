@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 
@@ -50,19 +52,24 @@ function MediaCard({ item, titleLevel = 3 }: Props) {
   const href =
     item.media_type === "tv" ? `/tv/${item.id}` : `/movies/${item.id}`;
   const sticker = stickerFor(item.date);
+  const id = useId();
+  const titleId = `${id}title`;
+  const metaId = `${id}meta`;
 
   return (
-    <Link className="group flex flex-col no-underline" href={href}>
+    <Link
+      aria-labelledby={`${titleId} ${metaId}`}
+      className="group flex flex-col no-underline"
+      href={href}
+    >
       {/* The tape stands on the shelf; pb leaves room for the plank. */}
       <div className="shelf-slot relative pb-1.25">
         <div className="bg-muted relative aspect-2/3 overflow-hidden rounded-sm shadow-md transition-transform duration-200 group-hover:-translate-y-2 group-focus-visible:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
           {item.poster_path ? (
             <Image
-              // Decorative on purpose: the title is text inside the same link,
-              // so "Heat poster" here would make every card's link name read
-              // the title twice. The Nov 2026 SEO audit asked for poster alt
-              // text for image search; accessibility wins over that.
-              alt=""
+              // For image search. The link is named from its text (see
+              // aria-labelledby), so the title isn't read twice in its name.
+              alt={item.title}
               className="object-cover"
               fill
               sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 15vw"
@@ -88,10 +95,16 @@ function MediaCard({ item, titleLevel = 3 }: Props) {
       </div>
 
       <div className="mt-3 space-y-0.5">
-        <Title className="line-clamp-2 leading-snug font-semibold group-hover:underline">
+        <Title
+          className="line-clamp-2 leading-snug font-semibold group-hover:underline"
+          id={titleId}
+        >
           {item.title}
         </Title>
-        <p className="text-muted-foreground flex items-center justify-between gap-2 text-sm">
+        <p
+          className="text-muted-foreground flex items-center justify-between gap-2 text-sm"
+          id={metaId}
+        >
           <span>
             {item.date
               ? parseDate(item.date).toLocaleDateString("en-CA", {
