@@ -8,13 +8,13 @@ Corner Video should market itself as the one movie-and-TV tracker with a persona
 
 **Assumes:** $0 budget, about 5–6 hours a week of your time, premium at $4.99/month or $49.99/year launching with the iOS and Android apps.
 
-| 90-day target | Number | Why this number |
-| --- | --- | --- |
-| Registered web accounts | 750 | Roughly what one good Reddit thread plus a Product Hunt day plus steady SEO produces for an indie consumer app; reset after week 5 with real data |
-| Weekly active shelves (added or ticked a title that week) | 150 | ~20% of accounts — the number that predicts premium |
-| App-launch waitlist emails | 1,500 | Includes accounts that opt in; the list *is* the mobile launch |
-| Premium subscribers in the first 30 days after apps ship | 40–75 | 3–5% of weekly actives plus founding-member buyers from the list |
-| Indexed pages | 50+ | From the audit's release-calendar and curated title pages |
+| 90-day target                                             | Number | Why this number                                                                                                                                   |
+| --------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registered web accounts                                   | 750    | Roughly what one good Reddit thread plus a Product Hunt day plus steady SEO produces for an indie consumer app; reset after week 5 with real data |
+| Weekly active shelves (added or ticked a title that week) | 150    | ~20% of accounts — the number that predicts premium                                                                                               |
+| App-launch waitlist emails                                | 1,500  | Includes accounts that opt in; the list _is_ the mobile launch                                                                                    |
+| Premium subscribers in the first 30 days after apps ship  | 40–75  | 3–5% of weekly actives plus founding-member buyers from the list                                                                                  |
+| Indexed pages                                             | 50+    | From the audit's release-calendar and curated title pages                                                                                         |
 
 These are starting targets, not forecasts. Week 5 is the checkpoint: if Reddit and Product Hunt beat or miss them by 2×, move the targets, not the plan.
 
@@ -29,16 +29,16 @@ Corner Video is the calm, good-looking alternative to trackers that feel like sp
 3. **People who miss the video store** — mostly 30–50, nostalgic for Blockbuster and the local shop. The August 2026 press for BingeBrowse shows this audience responds and shares.
 4. **Casual watchers** who keep a notes-app list of "things people told me to watch". The largest group and the slowest to reach.
 
-**One-liner:** *Your neighbourhood video store, minus the late fees — one shelf for every movie and show you want to see, with premiere dates so nothing slips by.* (Your existing copy. Keep it.)
+**One-liner:** _Your neighbourhood video store, minus the late fees — one shelf for every movie and show you want to see, with premiere dates so nothing slips by._ (Your existing copy. Keep it.)
 
 **Message pillars:**
 
-| Pillar | Proof on the site | Line to use |
-| --- | --- | --- |
-| One shelf for movies *and* TV | Mixed shelf, watched log | "Movies and shows on one shelf. No second app." |
-| Know when it lands | In Theatres / New on Digital / Coming Soon shelves; app notifications for premium | "See it on the Coming Soon wall before it hits your streamer." |
-| It feels like browsing, not admin | The design | "Browse the aisles again." |
-| Quiet by design | No feed, no followers, no reviews to write | "No feed. No followers. Just your shelf." |
+| Pillar                            | Proof on the site                                                                 | Line to use                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| One shelf for movies _and_ TV     | Mixed shelf, watched log                                                          | "Movies and shows on one shelf. No second app."                |
+| Know when it lands                | In Theatres / New on Digital / Coming Soon shelves; app notifications for premium | "See it on the Coming Soon wall before it hits your streamer." |
+| It feels like browsing, not admin | The design                                                                        | "Browse the aisles again."                                     |
+| Quiet by design                   | No feed, no followers, no reviews to write                                        | "No feed. No followers. Just your shelf."                      |
 
 **Voice:** the friendly clerk who knows your taste. Weekly shelves become "New on the wall this week", lists become shelves, hand-made themed lists are the "Clerk's Shelf" ("Staff Picks" is saved for the AI assistant), the free limit is "your 25-tape shelf". Use it consistently — it's the one thing competitors can't copy quickly. Avoid Blockbuster's name, blue-and-yellow palette and ticket logo anywhere in marketing; nostalgia for the category is free, the brand is trademarked.
 
@@ -64,16 +64,16 @@ The prices are defensible; the 25-title free cap is the biggest risk to every go
 
 Communities and press come first because they work in days; SEO and app-store search come later because they compound.
 
-| Rank | Channel | Why it fits | Goal it serves | First move |
-| --- | --- | --- | --- | --- |
-| 1 | **Reddit, as a maker** | The audience already asks "what should I use to track shows?" weekly | Web signups | A "I built a watchlist that looks like a video store" post with a GIF of browsing the aisles, in r/SideProject and r/InternetIsBeautiful first, then r/movies or r/television only where self-promo rules allow. Reply to every comment |
-| 2 | **Nostalgia press** | PCWorld, What's on Netflix, TechRadar, No Film School, BroBible and Dexerto all covered BingeBrowse in August 2026 | Signups + waitlist | A short personal pitch to those same writers: "you covered the 3D Blockbuster; here's the one that keeps your list". Lead with a GIF and your story, not features |
-| 3 | **Launch directories** | One coordinated week across several surfaces outperforms a single Product Hunt day | Signups | Product Hunt + Uneed + BetaList + AlternativeTo listing (as an alternative to Letterboxd, Trakt and TV Time) in the same week |
-| 4 | **Weekly "New on the wall" content** | Fresh every Friday, cheap to make from data you already show | All three | One short vertical video (screen recording of the shelf + your voice) for TikTok, Instagram Reels, YouTube Shorts and Bluesky/X. The same list becomes the SEO release-calendar page |
-| 5 | **Shareable shelves** | Every shared shelf is an ad with a sign-up button | Signups | Public read-only shelf links with a per-shelf OG image (VHS spines). Ask users to share "My Shelf" |
-| 6 | **SEO** | Release-date queries never stop | Signups | The audit's quick wins, then release-calendar and curated title pages |
-| 7 | **Roundup outreach** | "Best movie tracker" SERPs are owned by listicles | Signups | Email TasteRay, DocumentaryTube and the iPhone/Android roundup authors once the homepage explains itself |
-| 8 | **App-store launch** | ASO and the first-week review push decide store ranking | Waitlist → installs → premium | TestFlight beta for the most active 50 users, then a launch email to the list |
+| Rank | Channel                              | Why it fits                                                                                                        | Goal it serves                | First move                                                                                                                                                                                                                              |
+| ---- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | **Reddit, as a maker**               | The audience already asks "what should I use to track shows?" weekly                                               | Web signups                   | A "I built a watchlist that looks like a video store" post with a GIF of browsing the aisles, in r/SideProject and r/InternetIsBeautiful first, then r/movies or r/television only where self-promo rules allow. Reply to every comment |
+| 2    | **Nostalgia press**                  | PCWorld, What's on Netflix, TechRadar, No Film School, BroBible and Dexerto all covered BingeBrowse in August 2026 | Signups + waitlist            | A short personal pitch to those same writers: "you covered the 3D Blockbuster; here's the one that keeps your list". Lead with a GIF and your story, not features                                                                       |
+| 3    | **Launch directories**               | One coordinated week across several surfaces outperforms a single Product Hunt day                                 | Signups                       | Product Hunt + Uneed + BetaList + AlternativeTo listing (as an alternative to Letterboxd, Trakt and TV Time) in the same week                                                                                                           |
+| 4    | **Weekly "New on the wall" content** | Fresh every Friday, cheap to make from data you already show                                                       | All three                     | One short vertical video (screen recording of the shelf + your voice) for TikTok, Instagram Reels, YouTube Shorts and Bluesky/X. The same list becomes the SEO release-calendar page                                                    |
+| 5    | **Shareable shelves**                | Every shared shelf is an ad with a sign-up button                                                                  | Signups                       | Public read-only shelf links with a per-shelf OG image (VHS spines). Ask users to share "My Shelf"                                                                                                                                      |
+| 6    | **SEO**                              | Release-date queries never stop                                                                                    | Signups                       | The audit's quick wins, then release-calendar and curated title pages                                                                                                                                                                   |
+| 7    | **Roundup outreach**                 | "Best movie tracker" SERPs are owned by listicles                                                                  | Signups                       | Email TasteRay, DocumentaryTube and the iPhone/Android roundup authors once the homepage explains itself                                                                                                                                |
+| 8    | **App-store launch**                 | ASO and the first-week review push decide store ranking                                                            | Waitlist → installs → premium | TestFlight beta for the most active 50 users, then a launch email to the list                                                                                                                                                           |
 
 **Skip for now:** paid ads (no budget, and the funnel isn't measured yet), influencer deals, a general blog. **Do once, then ignore:** Hacker News "Show HN" — worth a single post on launch week if you describe the build (Next.js, TMDB, the design), not the product.
 
@@ -90,7 +90,7 @@ Nothing gets promoted until the homepage explains itself; a Reddit spike onto to
 - [x] Privacy, Terms, About, Pricing pages (the landing page replaces About; Pricing waits for the Premium launch)
 - [x] Add to my shelf for logged-out visitors; per-title OG images (TMDB backdrop previews; a generated image waits for Workers Paid)
 - [x] Decide the free cap (premium section, rec. 1): 25 titles for now
-- [ ] Email TMDB about a commercial agreement
+- [x] Email TMDB about a commercial agreement
 - [x] Analytics events in place (Measurement section): UTM capture, "How did you hear about us?", the cap-hit log and `weekly-metrics.sql`
 - [ ] Record a 20-second GIF and a 45-second screen-recording of browsing the aisles — every channel reuses these
 - [ ] Soft launch: send the link to 20 friends who watch a lot of TV; fix what confuses them
@@ -118,15 +118,15 @@ Adjust the dates to your app-review timeline; the order matters more than the we
 
 Once Phase 1 is done, the plan runs on a fixed weekly loop so it survives busy weeks.
 
-| Day | Task | Time |
-| --- | --- | --- |
-| Monday | Check last week's numbers (Measurement section); pick one thing to change | 30 min |
-| Wednesday | Write the clerk's intro for this week's "New on the wall" page; pick 5 titles | 45 min |
-| Thursday | Record and post the weekly video to TikTok, Reels, Shorts, Bluesky/X | 1 hr |
-| Friday | Answer every comment, reply, and support email from the week | 1 hr |
-| Any day | One community contribution that isn't a link — answer a "what tracker should I use" thread honestly, including when Corner Video isn't the answer | 30 min |
-| Every 2 weeks | One Clerk's Shelf, or one outreach batch (press, roundups) | 1.5 hrs |
-| Monthly | Email the list: what's new on the site, the month's Coming Soon wall, a progress note on the apps | 1 hr |
+| Day           | Task                                                                                                                                              | Time    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Monday        | Check last week's numbers (Measurement section); pick one thing to change                                                                         | 30 min  |
+| Wednesday     | Write the clerk's intro for this week's "New on the wall" page; pick 5 titles                                                                     | 45 min  |
+| Thursday      | Record and post the weekly video to TikTok, Reels, Shorts, Bluesky/X                                                                              | 1 hr    |
+| Friday        | Answer every comment, reply, and support email from the week                                                                                      | 1 hr    |
+| Any day       | One community contribution that isn't a link — answer a "what tracker should I use" thread honestly, including when Corner Video isn't the answer | 30 min  |
+| Every 2 weeks | One Clerk's Shelf, or one outreach batch (press, roundups)                                                                                        | 1.5 hrs |
+| Monthly       | Email the list: what's new on the site, the month's Coming Soon wall, a progress note on the apps                                                 | 1 hr    |
 
 The monthly email matters most. A waitlist that hears nothing for three months converts far worse on launch day than one that has been getting a useful note every month.
 
@@ -134,14 +134,14 @@ The monthly email matters most. A waitlist that hears nothing for three months c
 
 Track six numbers weekly; your own database and analytics already hold most of them, so this costs nothing.
 
-| Funnel stage | Metric | Where it comes from | Healthy sign |
-| --- | --- | --- | --- |
-| Visit | Unique visitors, by source | Cloudflare Web Analytics (already installed) + UTM tags on every link you post | Each channel's spike is visible |
-| Sign up | Visitor → account rate | Your accounts table ÷ visitors | 3%+ from communities, higher from shared shelves |
-| Activate | Accounts that add 5+ titles in their first session | Your shelf table | 40%+ — below that, the onboarding or the cap is the problem |
-| Retain | Weekly active shelves | Your shelf table | Steady or rising week over week |
-| Waitlist | Opt-ins for app launch news | Your email list | 1 in 2 accounts opting in |
-| Pay (from launch) | Premium starts, founding vs regular, monthly vs annual | App Store / Play / payment dashboard | 3–5% of weekly actives |
+| Funnel stage      | Metric                                                 | Where it comes from                                                            | Healthy sign                                                |
+| ----------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Visit             | Unique visitors, by source                             | Cloudflare Web Analytics (already installed) + UTM tags on every link you post | Each channel's spike is visible                             |
+| Sign up           | Visitor → account rate                                 | Your accounts table ÷ visitors                                                 | 3%+ from communities, higher from shared shelves            |
+| Activate          | Accounts that add 5+ titles in their first session     | Your shelf table                                                               | 40%+ — below that, the onboarding or the cap is the problem |
+| Retain            | Weekly active shelves                                  | Your shelf table                                                               | Steady or rising week over week                             |
+| Waitlist          | Opt-ins for app launch news                            | Your email list                                                                | 1 in 2 accounts opting in                                   |
+| Pay (from launch) | Premium starts, founding vs regular, monthly vs annual | App Store / Play / payment dashboard                                           | 3–5% of weekly actives                                      |
 
 **Three small additions make this work:**
 
@@ -151,14 +151,14 @@ Track six numbers weekly; your own database and analytics already hold most of t
 
 ## Risks and open questions
 
-| Risk | Likelihood | What to do |
-| --- | --- | --- |
-| TMDB requires a paid commercial licence once premium launches | Medium | Ask now (audit action 6); price premium with that cost in mind |
-| 25-title cap turns launch traffic into churn | High | Premium section, rec. 1; watch the cap-hit log |
-| Reddit posts removed for self-promotion | Medium | Read each subreddit's rules first; lead with the build story; never post the same text twice |
-| Bingers or Simkl ships a nostalgic theme | Low | The voice, the Clerk's Shelf and shelf-sharing are harder to copy than a skin |
-| "Corner Video" is generic and shares a name with real local stores | Medium | Always pair the name with "app" or the tagline; own the exact-match domain search by verifying Search Console early |
-| App review delays push the mobile launch | Medium | Keep the waitlist warm with the monthly email; don't promise a date publicly until approval |
+| Risk                                                               | Likelihood | What to do                                                                                                          |
+| ------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| TMDB requires a paid commercial licence once premium launches      | Medium     | Ask now (audit action 6); price premium with that cost in mind                                                      |
+| 25-title cap turns launch traffic into churn                       | High       | Premium section, rec. 1; watch the cap-hit log                                                                      |
+| Reddit posts removed for self-promotion                            | Medium     | Read each subreddit's rules first; lead with the build story; never post the same text twice                        |
+| Bingers or Simkl ships a nostalgic theme                           | Low        | The voice, the Clerk's Shelf and shelf-sharing are harder to copy than a skin                                       |
+| "Corner Video" is generic and shares a name with real local stores | Medium     | Always pair the name with "app" or the tagline; own the exact-match domain search by verifying Search Console early |
+| App review delays push the mobile launch                           | Medium     | Keep the waitlist warm with the monthly email; don't promise a date publicly until approval                         |
 
 **Open questions for you:**
 

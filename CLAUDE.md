@@ -166,7 +166,7 @@ Expo changes fast. Key facts:
   registration — `className` isn't auto-applied to them.
 - **Auth/data:** `src/lib/supabase.ts` (supabase-js + AsyncStorage, `EXPO_PUBLIC_*`
   env), `src/lib/auth-context.tsx` (`AuthProvider`/`useAuth`), `src/lib/tmdb.ts`
-  (shared TMDB client wired to `EXPO_PUBLIC_TMDB_*`). User-data writes are plain
+  (shared TMDB client pointed at the web app's proxy; see "TMDB reads"). User-data writes are plain
   client-side helpers — `src/lib/watchlist.ts` and `src/lib/episodes.ts` call the
   mobile Supabase client directly (RLS scopes rows; they mirror the web server actions
   but throw instead of `revalidatePath`). Env vars must be `EXPO_PUBLIC_` prefixed; copy
@@ -185,7 +185,15 @@ Expo changes fast. Key facts:
   to come (`shouldOfferAlerts`). Never at launch, welcome or sign-in.
 - **TMDB reads:** the shared `createTmdbClient` (`packages/shared/src/tmdb/client.ts`)
   is the single source for both apps — it now covers movies, TV, season detail, credits,
-  and multi-search. Add new TMDB endpoints there, not in app-local code.
+  and multi-search. Add new TMDB endpoints there, not in app-local code. Mobile has
+  **no TMDB token** (every `EXPO_PUBLIC_*` value ships readable in the binary): its
+  client's base URL is `EXPO_PUBLIC_TMDB_PROXY_URL`, the web app's `/api/tmdb` route
+  (`apps/web/src/app/api/tmdb/[...path]/route.ts`), which adds the token server-side
+  and forwards only paths in its `ALLOWED_PATHS`. A new endpoint mobile calls must be
+  added to that allowlist too. Images still load straight from TMDB's CDN
+  (`EXPO_PUBLIC_TMDB_IMAGE_PATH`). Mobile's TMDB traffic therefore runs through the
+  production Worker; keep `/api/` exempt from any Cloudflare challenge or bot rule,
+  since a native client can't solve one.
 - **EAS Update:** `expo-updates` ships JS/asset changes to installed builds
   (`eas update --channel <profile> --environment <env>`; channels match the build
   profiles). The runtime version policy is `appVersion`, so **any native change**
