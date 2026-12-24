@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import { BRAND } from "@/types";
+import { BRAND, TMDB_NOTICE } from "@/types";
 
 const LINK_CLASS = "hover:text-foreground underline-offset-4 hover:underline";
 
@@ -40,18 +41,17 @@ function Footer() {
             </ul>
           </nav>
         </div>
-        <p>
-          Movie and TV data from{" "}
+        <div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-4">
           <a
-            className="hover:text-foreground underline underline-offset-4"
+            className="shrink-0"
             href="https://www.themoviedb.org/"
             rel="noopener noreferrer"
             target="_blank"
           >
-            TMDB
+            <Image alt="TMDB" height={12} src="/tmdb-logo.svg" width={92} />
           </a>
-          . Not endorsed or certified by TMDB.
-        </p>
+          <p>{TMDB_NOTICE}</p>
+        </div>
       </div>
     </footer>
   );

@@ -6,6 +6,7 @@ import type { MediaType, Movie, TVShow } from "@moviewatchlist/shared";
 
 import { MediaTabs } from "@/components/media-tabs";
 import { PosterCard } from "@/components/poster-card";
+import { TmdbCredit } from "@/components/tmdb-credit";
 import { otherMedia, useBrowsePreferences } from "@/lib/browse-preferences";
 import { getRegion } from "@/lib/profile";
 import { tmdb } from "@/lib/tmdb";
@@ -191,6 +192,7 @@ export default function BrowseScreen() {
               />
             </>
           )}
+          <TmdbCredit />
         </ScrollView>
       )}
     </SafeAreaView>
