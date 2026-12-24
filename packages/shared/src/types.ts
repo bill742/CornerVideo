@@ -348,7 +348,7 @@ export const ADD_TO_SHELF_STATUSES: WatchStatus[] = [
 // ─── Free-tier limits ─────────────────────────────────────────────────────────
 
 /** Also enforced by the database (migration 003) — change both together. */
-export const FREE_WATCHLIST_LIMIT = 25;
+export const FREE_WATCHLIST_LIMIT = 100;
 
 /** Error message the database raises when a free shelf is full. */
 export const WATCHLIST_LIMIT_ERROR = "watchlist_limit_reached";

@@ -5,7 +5,7 @@ import { type Page, expect, test } from "@playwright/test";
  * The browser projects share one test account against the real Supabase
  * project, so each takes distinct ids — otherwise one project's cleanup
  * deletes another's fixture mid-run. Six rows total stays well under
- * FREE_WATCHLIST_LIMIT (25), which addToWatchlist enforces.
+ * FREE_WATCHLIST_LIMIT (100), which addToWatchlist enforces.
  */
 const FIXTURES: Record<string, { movie: number; tv: number }> = {
   chromium: { movie: 155, tv: 1399 },
