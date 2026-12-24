@@ -40,11 +40,13 @@ Corner Video is the calm, good-looking alternative to trackers that feel like sp
 | It feels like browsing, not admin | The design                                                                        | "Browse the aisles again."                                     |
 | Quiet by design                   | No feed, no followers, no reviews to write                                        | "No feed. No followers. Just your shelf."                      |
 
-**Voice:** the friendly clerk who knows your taste. Weekly shelves become "New on the wall this week", lists become shelves, hand-made themed lists are the "Clerk's Shelf" ("Staff Picks" is saved for the AI assistant), the free limit is "your 25-tape shelf". Use it consistently — it's the one thing competitors can't copy quickly. Avoid Blockbuster's name, blue-and-yellow palette and ticket logo anywhere in marketing; nostalgia for the category is free, the brand is trademarked.
+**Voice:** the friendly clerk who knows your taste. Weekly shelves become "New on the wall this week", lists become shelves, hand-made themed lists are the "Clerk's Shelf" ("Staff Picks" is saved for the AI assistant), the free limit is "your 100-tape shelf". Use it consistently — it's the one thing competitors can't copy quickly. Avoid Blockbuster's name, blue-and-yellow palette and ticket logo anywhere in marketing; nostalgia for the category is free, the brand is trademarked.
 
 ## Premium and the free tier
 
 The prices are defensible; the 25-title free cap is the biggest risk to every goal in this plan.
+
+**Decided Dec 24, 2026:** the free cap is now 100 titles, watched titles included. The reasoning below was written when it was 25.
 
 **Why the cap worries me.** Trakt's free watchlist holds 250 titles, Simkl advertises unlimited, and Letterboxd's watchlist is free. When Trakt cut free watchlists to 100 in 2025, the reaction was loud enough that it raised the limit to 250 for 2026. A TV Time refugee importing history, or anyone with a real backlog, hits 25 in their first session — and someone who hits a wall before they're attached leaves rather than pays. Every channel below sends people to that wall.
 
