@@ -7,6 +7,7 @@ import {
 } from "@moviewatchlist/shared";
 
 import { useBrowsePreferences } from "@/lib/browse-preferences";
+import { purchasesAvailable } from "@/lib/purchases";
 import { syncReminders } from "@/lib/reminders";
 
 /**
@@ -70,7 +71,8 @@ function BrowsePreferencesSetting() {
           <Text className="text-base text-fg">Show Specials</Text>
           <Text className="mt-1 text-xs text-muted">
             Lists a show&apos;s Specials (extras, holiday episodes) after its
-            seasons, with New release alerts for them.
+            seasons
+            {purchasesAvailable() ? ", with New release alerts for them" : ""}.
           </Text>
         </View>
         <Switch

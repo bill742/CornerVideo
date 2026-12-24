@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { PasswordField } from "@/components/password-field";
 import { useTurnstile } from "@/components/turnstile";
 import { WrongPasswordError, useAuth } from "@/lib/auth-context";
+import { purchasesAvailable } from "@/lib/purchases";
 import { useBrand } from "@/lib/theme";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -209,7 +210,10 @@ function SignOutEverywhere() {
   function confirmSignOut() {
     Alert.alert(
       "Sign out on all devices?",
-      "You'll be signed out here and on every other phone and browser. Other devices may stay signed in for up to an hour. New release alerts already set on another phone stay on until you sign out there.",
+      "You'll be signed out here and on every other phone and browser. Other devices may stay signed in for up to an hour." +
+        (purchasesAvailable()
+          ? " New release alerts already set on another phone stay on until you sign out there."
+          : ""),
       [
         { style: "cancel", text: "Cancel" },
         { onPress: run, style: "destructive", text: "Sign out everywhere" },

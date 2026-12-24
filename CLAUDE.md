@@ -314,6 +314,10 @@ and the premium rule are duplicated in that SQL: change them together.
   Membership page hides the Premium section entirely, unless the member already
   has Premium or a past subscription — so `main` can merge before billing launches. Prices and the price
   amounts live in Stripe (`STRIPE_PRICE_MONTHLY`/`_ANNUAL`), not in code.
+- A mobile build with no store key (`purchasesAvailable()` false) shows no
+  locked Premium features to someone without Premium: New release alerts is
+  hidden and the full-shelf message drops "go Premium". Gate any new mention
+  the same way.
 - **Mobile sells Premium through RevenueCat** (`apps/mobile/src/lib/purchases.ts`;
   App User ID = Supabase user id). `revenuecat-webhook` and `revenuecat-sync`
   write the `apple` / `google` / `test` rows via `supabase/functions/_shared/revenuecat.ts`;

@@ -5,6 +5,7 @@ import { BRAND } from "@moviewatchlist/shared";
 
 import { useAuth } from "@/lib/auth-context";
 import type { Membership } from "@/lib/premium";
+import { purchasesAvailable } from "@/lib/purchases";
 import { useBrand } from "@/lib/theme";
 
 interface DeleteAccountSettingProps {
@@ -32,6 +33,9 @@ function DeleteAccountSetting({ membership }: DeleteAccountSettingProps) {
       : membership?.premiumVia === "google"
         ? "Google Play"
         : null;
+
+  const mentionWeb =
+    purchasesAvailable() || membership?.premiumVia === "stripe";
 
   async function runDelete() {
     setDeleting(true);
@@ -71,8 +75,10 @@ function DeleteAccountSetting({ membership }: DeleteAccountSettingProps) {
         Delete account
       </Text>
       <Text className="mt-1 text-sm text-muted">
-        Permanently deletes your account and everything on your shelf. A web
-        Premium subscription is cancelled straight away.
+        Permanently deletes your account and everything on your shelf.
+        {mentionWeb
+          ? " A web Premium subscription is cancelled straight away."
+          : null}
       </Text>
       {store ? (
         <Text className="mt-2 text-sm font-semibold text-fg">
