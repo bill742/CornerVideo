@@ -6,4 +6,5 @@ export * from "./landing";
 export * from "./premium";
 export * from "./tmdb/client";
 export * from "./tmdb/filmography";
+export * from "./tmdb/notice";
 export * from "./types";

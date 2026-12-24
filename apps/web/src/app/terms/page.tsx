@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { LegalDocument } from "@/components/legal/legal-document";
 
-import { BRAND, FREE_WATCHLIST_LIMIT } from "@/types";
+import { BRAND, FREE_WATCHLIST_LIMIT, TMDB_NOTICE } from "@/types";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
@@ -31,9 +31,9 @@ export default function TermsPage() {
         {BRAND.name} helps you keep track of movies and TV shows you want to see
         and have watched, and shows when they’re released. It doesn’t stream or
         sell video. Titles, dates, images and other details come from The Movie
-        Database (TMDB) and may be incomplete or change. {BRAND.name} uses the
-        TMDB API but is not endorsed or certified by TMDB, and isn’t affiliated
-        with any studio, streaming service or video store.
+        Database (TMDB) and may be incomplete or change. {TMDB_NOTICE}{" "}
+        {BRAND.name} isn’t affiliated with any studio, streaming service or
+        video store.
       </p>
 
       <h2>Your account</h2>

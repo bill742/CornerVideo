@@ -18,6 +18,7 @@ import { GuestTab } from "@/components/sign-in-prompt-panel";
 import { PremiumPlan } from "@/components/premium-plan";
 import { ReleaseRemindersSetting } from "@/components/release-reminders-setting";
 import { ReminderDevTools } from "@/components/reminder-dev-tools";
+import { TmdbCredit } from "@/components/tmdb-credit";
 import { useAuth } from "@/lib/auth-context";
 import { getMembership, type Membership } from "@/lib/premium";
 import { getRegion, updateRegion } from "@/lib/profile";
@@ -179,6 +180,8 @@ export default function ProfileScreen() {
         </Pressable>
 
         <DeleteAccountSetting membership={membership} />
+
+        <TmdbCredit />
       </ScrollView>
     </SafeAreaView>
   );
