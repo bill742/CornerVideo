@@ -164,9 +164,6 @@ export default function ProfileScreen() {
 
         <BrowsePreferencesSetting />
 
-        <Text className="mt-8 text-xs uppercase tracking-wide text-muted">
-          Notifications
-        </Text>
         <ReleaseRemindersSetting />
         {__DEV__ && <ReminderDevTools />}
 

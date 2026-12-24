@@ -2,12 +2,14 @@ import {
   FREE_WATCHLIST_LIMIT,
   type MediaType,
   SHELF_FULL_MESSAGE,
+  SHELF_FULL_NO_PREMIUM_MESSAGE,
   WATCHLIST_LIMIT_ERROR,
   type WatchStatus,
   type WatchlistItem,
 } from "@moviewatchlist/shared";
 
 import { isPremium } from "./premium";
+import { purchasesAvailable } from "./purchases";
 import { requireUserId, signedInUserId } from "./session";
 import { supabase } from "./supabase";
 
@@ -63,6 +65,13 @@ export async function getWatchlistStatus(
   return (data?.status as WatchStatus | undefined) ?? null;
 }
 
+// Don't point at Premium from a build that has no way to sell it.
+function shelfFullMessage() {
+  return purchasesAvailable()
+    ? SHELF_FULL_MESSAGE
+    : SHELF_FULL_NO_PREMIUM_MESSAGE;
+}
+
 export async function addToWatchlist(
   tmdbId: number,
   mediaType: MediaType,
@@ -78,7 +87,7 @@ export async function addToWatchlist(
 
   if ((count ?? 0) >= FREE_WATCHLIST_LIMIT && !(await isPremium())) {
     await logShelfLimitHit(userId, tmdbId, mediaType);
-    throw new Error(SHELF_FULL_MESSAGE);
+    throw new Error(shelfFullMessage());
   }
 
   const { error } = await supabase
@@ -91,7 +100,7 @@ export async function addToWatchlist(
   // subscription that lapsed between the check above and this write.
   if (error?.message === WATCHLIST_LIMIT_ERROR) {
     await logShelfLimitHit(userId, tmdbId, mediaType);
-    throw new Error(SHELF_FULL_MESSAGE);
+    throw new Error(shelfFullMessage());
   }
   if (error) throw new Error(error.message);
 }

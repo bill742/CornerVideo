@@ -10,6 +10,7 @@ import {
 } from "react-native";
 
 import { isPremium } from "@/lib/premium";
+import { purchasesAvailable } from "@/lib/purchases";
 import {
   getRemindersEnabled,
   getReminderPermission,
@@ -83,36 +84,45 @@ function ReleaseRemindersSetting() {
     }
   }
 
-  if (state === null) {
-    return <ActivityIndicator className="mt-4" color={colors.primary} />;
-  }
+  // A build that can't sell Premium shows nothing locked: the section appears
+  // only for a member who already has it.
+  if (!purchasesAvailable() && !state?.premium) return null;
 
   return (
-    <View className="mt-3">
-      <View className="flex-row items-center gap-3 rounded-md border border-line px-4 py-3">
-        <View className="flex-1">
-          <Text className="text-base text-fg">New release alerts</Text>
-          <Text className="mt-0.5 text-sm text-muted">
-            {state.premium
-              ? "A notification at 9am when a movie comes out or a new episode airs."
-              : "A Premium feature."}
-          </Text>
+    <View>
+      <Text className="mt-8 text-xs uppercase tracking-wide text-muted">
+        Notifications
+      </Text>
+      {state === null ? (
+        <ActivityIndicator className="mt-4" color={colors.primary} />
+      ) : (
+        <View className="mt-3">
+          <View className="flex-row items-center gap-3 rounded-md border border-line px-4 py-3">
+            <View className="flex-1">
+              <Text className="text-base text-fg">New release alerts</Text>
+              <Text className="mt-0.5 text-sm text-muted">
+                {state.premium
+                  ? "A notification at 9am when a movie comes out or a new episode airs."
+                  : "A Premium feature."}
+              </Text>
+            </View>
+            {saving ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : (
+              <Switch
+                accessibilityLabel="New release alerts"
+                disabled={!state.premium}
+                onValueChange={toggle}
+                value={state.premium && state.enabled && !state.denied}
+              />
+            )}
+          </View>
+
+          {state.premium && state.denied ? <PermissionHint /> : null}
+
+          {error && <Text className="mt-3 text-sm text-primary">{error}</Text>}
         </View>
-        {saving ? (
-          <ActivityIndicator color={colors.primary} />
-        ) : (
-          <Switch
-            accessibilityLabel="New release alerts"
-            disabled={!state.premium}
-            onValueChange={toggle}
-            value={state.premium && state.enabled && !state.denied}
-          />
-        )}
-      </View>
-
-      {state.premium && state.denied ? <PermissionHint /> : null}
-
-      {error && <Text className="mt-3 text-sm text-primary">{error}</Text>}
+      )}
     </View>
   );
 }

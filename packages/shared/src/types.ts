@@ -359,3 +359,6 @@ export const WATCHLIST_LIMIT_ERROR = "watchlist_limit_reached";
  * App Review forbids steering iOS members to buy elsewhere.
  */
 export const SHELF_FULL_MESSAGE = `Free accounts can keep ${FREE_WATCHLIST_LIMIT} titles on My Shelf. Remove one to make room, or go Premium for unlimited space.`;
+
+/** The same, for a mobile build that can't sell Premium. */
+export const SHELF_FULL_NO_PREMIUM_MESSAGE = `Free accounts can keep ${FREE_WATCHLIST_LIMIT} titles on My Shelf. Remove one to make room.`;
